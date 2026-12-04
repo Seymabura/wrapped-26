@@ -5,10 +5,13 @@ import type { ArchiveData, WrappedStats } from "../../lib/types";
 export interface StoryScreenContext {
   stats: WrappedStats;
   archive: ArchiveData;
+  username: string;
   index: number;
   total: number;
   onRestart: () => void;
   onExit: () => void;
+  onPause: () => void;
+  onResume: () => void;
 }
 
 export interface StoryScreen {

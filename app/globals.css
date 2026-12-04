@@ -27,15 +27,57 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .intro-shape { animation: shape-in 400ms 350ms both cubic-bezier(.2,.8,.2,1); }
 .intro-shape-later { animation-delay: 400ms; }
 .story-surround { background: color-mix(in srgb, var(--story-background), #000 38%); touch-action: none; }
+.story-surround.story-share-mode { touch-action: pan-y; }
 .story-stage { max-height: 100dvh; }
 .story-shared-shape { width: min(78vw, 34rem); aspect-ratio: 1; border-radius: 43% 57% 38% 62% / 46% 35% 65% 54%; transform: translate(-50%, -50%); }
 .story-control { display: grid; width: 2.75rem; height: 2.75rem; place-items: center; border: 1px solid currentColor; border-radius: 999px; background: color-mix(in srgb, var(--story-background), #000 18%); color: inherit; }
 .story-control:hover { transform: scale(1.05); }
+.story-share-dialog { position: absolute; inset: 0; z-index: 50; overflow-y: auto; background: var(--story-background); color: inherit; padding: 16px; overscroll-behavior: contain; }
+.story-share-dialog-inner { width: min(100%, 680px); margin: 0 auto; }
+.share-preview-surface { background: rgb(23 19 74 / .12); }
+.share-card-window { position: relative; flex: none; overflow: hidden; }
+.share-poster { position: relative; display: flex; width: 540px; overflow: hidden; background: #F1EEFF; color: #17134A; }
+.share-poster--portrait { height: 960px; padding: 44px; }
+.share-poster--square { height: 540px; padding: 36px; }
+.share-poster-content { position: relative; z-index: 2; display: flex; width: 100%; flex-direction: column; }
+.share-poster-header, .share-poster-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.share-poster-brand { font-size: 29px; font-weight: 800; letter-spacing: -.06em; }
+.share-poster-user { max-width: 220px; overflow: hidden; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.share-poster-intro { margin-top: 76px; font-size: 18px; font-weight: 800; letter-spacing: .02em; }
+.share-poster-tweets { margin-top: 7px; font-size: 126px; font-weight: 800; letter-spacing: -.09em; line-height: .95; font-variant-numeric: tabular-nums; }
+.share-poster-caption { font-size: 34px; font-weight: 800; letter-spacing: -.06em; }
+.share-poster-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 20px; margin-top: 48px; border-top: 2px solid rgb(23 19 74 / .35); padding-top: 24px; }
+.share-poster-grid > div { display: flex; min-width: 0; flex-direction: column; gap: 5px; }
+.share-poster-grid span, .share-poster-words > span { font-size: 15px; font-weight: 600; opacity: .8; }
+.share-poster-grid strong { font-size: 24px; font-weight: 800; letter-spacing: -.04em; line-height: 1.08; overflow-wrap: anywhere; }
+.share-poster-words { display: flex; flex-direction: column; gap: 10px; margin-top: 42px; }
+.share-poster-words strong { font-family: var(--font-bricolage), sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -.05em; line-height: 1.05; }
+.share-poster-footer { margin-top: auto; border-top: 2px solid rgb(23 19 74 / .35); padding-top: 18px; font-size: 15px; }
+.share-poster-footer strong { font-size: 16px; }
+.share-poster-shape { position: absolute; pointer-events: none; }
+.share-poster-shape--large { top: 245px; right: -115px; width: 370px; height: 370px; border-radius: 44% 56% 62% 38% / 48% 38% 62% 52%; background: #2E3BFF; }
+.share-poster-shape--small { top: 205px; right: 85px; width: 36px; height: 36px; border-radius: 50%; background: #FFB088; }
+.share-poster-square-hero { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.share-poster-square-hero .share-poster-intro { margin-top: 42px; font-size: 14px; }
+.share-poster-square-hero .share-poster-tweets { margin-top: 0; font-size: 96px; }
+.share-poster-square-hero .share-poster-caption { font-size: 25px; }
+.share-poster-square-stamp { display: grid; width: 118px; height: 118px; flex: none; place-content: center; border-radius: 44% 56% 62% 38% / 48% 38% 62% 52%; background: #FFB088; text-align: center; font-size: 19px; font-weight: 800; line-height: 1.05; transform: rotate(8deg); }
+.share-poster-grid--square { grid-template-columns: repeat(3, 1fr); gap: 18px 14px; margin-top: 24px; padding-top: 18px; }
+.share-poster-grid--square strong { font-size: 19px; }
+.share-poster--square .share-poster-words { gap: 5px; margin-top: 20px; }
+.share-poster--square .share-poster-words strong { font-size: 22px; }
+.share-option { min-height: 40px; border: 1px solid currentColor; padding: 8px 10px; font-size: 13px; font-weight: 700; }
+.share-option[aria-pressed="true"] { background: #17134A; color: #F1EEFF; }
 @keyframes letter-in { from { opacity: 0; transform: translateY(34px) rotate(-5deg); } to { opacity: 1; transform: translateY(0) rotate(0); } }
 @keyframes shape-in { from { opacity: 0; transform: scale(.35); } to { opacity: 1; transform: scale(1); } }
 
 @media (min-width: 640px) {
   .story-stage { width: min(100vw, 56.25dvh); aspect-ratio: 9 / 16; max-height: 92dvh; border: 1px solid rgb(255 255 255 / .18); box-shadow: 0 24px 90px rgb(0 0 0 / .28); }
+}
+
+@media (max-width: 420px) {
+  .story-share-dialog { padding: 10px; }
+  .share-option { padding-inline: 7px; font-size: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

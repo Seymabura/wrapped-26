@@ -4,6 +4,8 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { StoryCounter } from "./StoryCounter";
 import { StoryWordReveal } from "./StoryWordReveal";
+import { X } from "lucide-react";
+import { ShareCard } from "./ShareCard";
 import { activityCopy, formatsCopy, laughCopy, loveCopy, monthCopy, nightCopy, openingCopy, peopleCopy, quietCopy, styleCopy, summaryCopy, topTweetsCopy, volumeCopy, wordsCopy, winsCopy } from "../../lib/copy";
 import type { ArchiveTweet, DaySpan, RankedTweet, WrappedStats } from "../../lib/types";
 import type { StoryScreenContext } from "./types";
@@ -124,7 +126,14 @@ function FormatList({ formats }: { formats: WrappedStats["formats"] }) {
   </div>)}</div>;
 }
 
-function SummarySlide({ stats, onRestart, onExit }: StoryScreenContext) {
+function SummarySlide({ stats, username, onRestart, onExit, onPause, onResume }: StoryScreenContext) {
+  const [sharing, setSharing] = useState(false);
+  if (sharing) return <div className="story-share-dialog" role="dialog" aria-modal="true" aria-labelledby="share-dialog-title">
+    <div className="story-share-dialog-inner">
+      <div className="flex items-center justify-between gap-3"><h2 id="share-dialog-title" className="display-type text-2xl font-bold">Paylaşım kartın</h2><button type="button" onClick={() => { setSharing(false); onResume(); }} className="story-control" aria-label="Paylaşım kartını kapat"><X size={20} aria-hidden="true" /></button></div>
+      <ShareCard stats={stats} username={username} />
+    </div>
+  </div>;
   return <div>
     <p className="text-base font-bold">Wrapped&apos;26</p>
     <StoryTitle className="mt-3">Yılından kalanlar.</StoryTitle>
@@ -138,10 +147,10 @@ function SummarySlide({ stats, onRestart, onExit }: StoryScreenContext) {
       <div><p className="text-sm">Konuştuğun kişi</p><p className="display-type mt-1 text-3xl font-extrabold">{number(stats.social.distinctPeople)}</p></div>
     </div>
     <div className="mt-7 flex flex-wrap gap-3">
+      <button type="button" onClick={() => { onPause(); setSharing(true); }} className="min-h-12 bg-[#F1EEFF] px-4 py-3 font-bold text-[#17134A]">Yılını paylaş</button>
       <button type="button" onClick={onRestart} className="min-h-12 border-2 border-current px-4 py-3 font-bold">Baştan izle</button>
       <button type="button" onClick={onExit} className="min-h-12 bg-current px-4 py-3 font-bold text-[#17134A]">Ana sayfaya dön</button>
     </div>
-    <p className="mt-4 text-sm opacity-75">Paylaşım kartı bir sonraki adımda.</p>
   </div>;
 }
 

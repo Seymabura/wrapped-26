@@ -13,11 +13,12 @@ const DEFAULT_DURATION = 7_000;
 
 export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
   const router = useRouter();
-  const { archive, stats, clearData } = useAppState();
+  const { archive, username, stats, clearData } = useAppState();
   const reducedMotion = useReducedMotion();
   const availableScreens = useMemo(() => stats ? getAvailableScreens(screens, stats) : [], [screens, stats]);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const downPoint = useRef<{ x: number; y: number } | null>(null);
   const holdTimer = useRef<number | null>(null);
@@ -42,6 +43,8 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
     setElapsed(0);
     setPaused(false);
   }, []);
+  const pause = useCallback(() => { setPaused(true); setShareDialogOpen(true); }, []);
+  const resume = useCallback(() => { setShareDialogOpen(false); setPaused(false); }, []);
 
   useEffect(() => {
     if (!stats) router.replace("/");
@@ -82,7 +85,7 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
   useEffect(() => () => { if (holdTimer.current !== null) window.clearTimeout(holdTimer.current); }, []);
 
   const onPointerDown = (event: PointerEvent<HTMLElement>) => {
-    if ((event.target as HTMLElement).closest("button, a")) return;
+    if ((event.target as HTMLElement).closest("button, a, .story-share-dialog")) return;
     downPoint.current = { x: event.clientX, y: event.clientY };
     held.current = false;
     holdTimer.current = window.setTimeout(() => {
@@ -104,7 +107,7 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
     }
     if (held.current) return;
     const target = event.target as HTMLElement;
-    if (target.closest("button, a")) return;
+    if (target.closest("button, a, .story-share-dialog")) return;
     if (event.clientX < window.innerWidth / 2) previous();
     else next();
   };
@@ -118,7 +121,7 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
   const theme = themes[current.theme];
 
   return <main
-    className="story-surround relative grid min-h-dvh place-items-center overflow-hidden"
+    className={"story-surround relative grid min-h-dvh place-items-center overflow-hidden" + (shareDialogOpen ? " story-share-mode" : "")}
     style={{ "--story-background": theme.background } as React.CSSProperties}
     onPointerDown={onPointerDown}
     onPointerUp={onPointerUp}
@@ -143,7 +146,7 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
       <div className="relative z-10 flex min-h-0 flex-1 items-center py-8" aria-live="polite" aria-atomic="true">
         <AnimatePresence mode="wait" initial={false}>
           <motion.article key={current.id} className="story-content w-full" initial={{ opacity: 0, y: reducedMotion ? 0 : 18, scale: reducedMotion ? 1 : 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: reducedMotion ? 0 : -12, scale: reducedMotion ? 1 : 1.02 }} transition={{ duration: reducedMotion ? 0.12 : 0.38, ease: "easeOut" }}>
-            {current.render({ stats, archive: archive!, index: activeIndex, total: availableScreens.length, onRestart: restart, onExit: exitToHome })}
+            {current.render({ stats, archive: archive!, username, index: activeIndex, total: availableScreens.length, onRestart: restart, onExit: exitToHome, onPause: pause, onResume: resume })}
           </motion.article>
         </AnimatePresence>
       </div>
