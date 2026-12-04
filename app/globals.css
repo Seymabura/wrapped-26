@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+:root { color-scheme: dark; background: #0a0a0f; color: #f8fafc; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0a0a0f; color: #f8fafc; font-family: var(--font-inter), sans-serif; }
+.noise { background-image: radial-gradient(rgba(255,255,255,.48) .5px, transparent .7px); background-size: 4px 4px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
