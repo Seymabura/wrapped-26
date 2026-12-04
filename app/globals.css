@@ -1,9 +1,41 @@
 @import "tailwindcss";
 
-:root { color-scheme: dark; background: #0a0a0f; color: #f8fafc; }
+:root {
+  color-scheme: light;
+  --night-ink: #17134A;
+  --cobalt: #2E3BFF;
+  --fuchsia: #FF3D8B;
+  --peach: #FFB088;
+  --lavender-paper: #F1EEFF;
+  --mint: #3BD69A;
+  background: var(--lavender-paper);
+  color: var(--night-ink);
+  font-family: var(--font-bricolage), sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
 * { box-sizing: border-box; }
-body { margin: 0; background: #0a0a0f; color: #f8fafc; font-family: var(--font-inter), sans-serif; }
-.noise { background-image: radial-gradient(rgba(255,255,255,.48) .5px, transparent .7px); background-size: 4px 4px; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--lavender-paper); color: var(--night-ink); font-family: var(--font-bricolage), sans-serif; }
+button, input { font: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+.display-type { font-family: var(--font-bricolage), sans-serif; font-variation-settings: "wdth" 85, "wght" 800; }
+.tabular-numbers { font-variant-numeric: tabular-nums; }
+.speech-bubble { position: relative; border-radius: 44% 46% 43% 48% / 42% 40% 47% 45%; }
+.speech-bubble::after { position: absolute; bottom: -7%; left: 16%; width: 27%; aspect-ratio: 1; background: inherit; clip-path: polygon(0 0, 100% 0, 0 100%); content: ""; transform: rotate(8deg); }
+.intro-letter { animation: letter-in 420ms both cubic-bezier(.2,.8,.2,1); }
+.intro-shape { animation: shape-in 400ms 350ms both cubic-bezier(.2,.8,.2,1); }
+.intro-shape-later { animation-delay: 400ms; }
+@keyframes letter-in { from { opacity: 0; transform: translateY(34px) rotate(-5deg); } to { opacity: 1; transform: translateY(0) rotate(0); } }
+@keyframes shape-in { from { opacity: 0; transform: scale(.35); } to { opacity: 1; transform: scale(1); } }
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+  }
 }
