@@ -1,8 +1,8 @@
 "use client";
 
 import { StoryPlayer } from "./StoryPlayer";
-import { openingStoryScreens } from "./story-screens";
+import { wrappedStoryScreens } from "./story-screens";
 
 export default function WrappedStory() {
-  return <StoryPlayer screens={openingStoryScreens} />;
+  return <StoryPlayer screens={wrappedStoryScreens} />;
 }

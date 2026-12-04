@@ -13,7 +13,7 @@ const DEFAULT_DURATION = 7_000;
 
 export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
   const router = useRouter();
-  const { stats, clearData } = useAppState();
+  const { archive, stats, clearData } = useAppState();
   const reducedMotion = useReducedMotion();
   const availableScreens = useMemo(() => stats ? getAvailableScreens(screens, stats) : [], [screens, stats]);
   const [index, setIndex] = useState(0);
@@ -37,6 +37,11 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
     setIndex(Math.max(0, activeIndex - 1));
     setElapsed(0);
   }, [activeIndex]);
+  const restart = useCallback(() => {
+    setIndex(0);
+    setElapsed(0);
+    setPaused(false);
+  }, []);
 
   useEffect(() => {
     if (!stats) router.replace("/");
@@ -63,10 +68,11 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
-      if (target?.closest("button, a, input, textarea, select, [contenteditable='true']")) return;
+      const typingTarget = target?.closest("input, textarea, select, [contenteditable='true']");
+      if (typingTarget) return;
       if (event.key === "ArrowRight") { event.preventDefault(); next(); }
       if (event.key === "ArrowLeft") { event.preventDefault(); previous(); }
-      if (event.code === "Space") { event.preventDefault(); setPaused((value) => !value); }
+      if (event.code === "Space" && !target?.closest("button, a")) { event.preventDefault(); setPaused((value) => !value); }
       if (event.key === "Escape") exitToHome();
     };
     window.addEventListener("keydown", onKeyDown);
@@ -120,7 +126,7 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
     onClick={(event) => { if (swipeHandled.current) { swipeHandled.current = false; event.preventDefault(); } }}
   >
     <section className="story-stage relative isolate flex h-dvh w-full flex-col overflow-hidden px-6 pb-8 pt-5 sm:px-8" style={{ backgroundColor: theme.background, color: theme.text }} aria-label={`Wrapped'26 hikâyesi, ${activeIndex + 1}. ekran, toplam ${availableScreens.length} ekran`}>
-      <div className="relative z-30 flex items-center gap-1.5" role="progressbar" aria-label="Hikâye ilerlemesi" aria-valuemin={1} aria-valuemax={availableScreens.length} aria-valuenow={index + 1}>
+      <div className="relative z-30 flex items-center gap-1.5" role="progressbar" aria-label="Hikâye ilerlemesi" aria-valuemin={1} aria-valuemax={availableScreens.length} aria-valuenow={activeIndex + 1}>
         {availableScreens.map((screen, itemIndex) => <span key={screen.id} className="h-1 flex-1 overflow-hidden rounded-full bg-current/25">
           <span className="block h-full origin-left rounded-full bg-current" style={{ transform: `scaleX(${itemIndex < activeIndex ? 1 : itemIndex === activeIndex ? progress : 0})` }} />
         </span>)}
@@ -132,12 +138,12 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
         <button type="button" onClick={() => { clearData(); router.replace("/"); }} className="story-control" aria-label="Verilerimi sil ve çık"><Trash2 size={18} aria-hidden="true" /></button>
       </div>
 
-      <motion.div layoutId="wrapped-story-shape" className="story-shared-shape pointer-events-none absolute z-0" style={{ backgroundColor: theme.shape, borderRadius: activeIndex % 2 === 0 ? "43% 57% 38% 62% / 46% 35% 65% 54%" : "58% 42% 61% 39% / 36% 58% 42% 64%", left: activeIndex % 2 === 0 ? "-18%" : "68%", top: activeIndex % 2 === 0 ? "64%" : "22%" }} transition={{ layout: { type: "spring", stiffness: 90, damping: 22 }, backgroundColor: { duration: reducedMotion ? 0.12 : 0.6 }, borderRadius: { duration: reducedMotion ? 0.12 : 0.6 } }} aria-hidden="true" />
+      <motion.div layout={!reducedMotion} layoutId={reducedMotion ? undefined : "wrapped-story-shape"} className="story-shared-shape pointer-events-none absolute z-0" style={{ backgroundColor: theme.shape, borderRadius: activeIndex % 2 === 0 ? "43% 57% 38% 62% / 46% 35% 65% 54%" : "58% 42% 61% 39% / 36% 58% 42% 64%", left: activeIndex % 2 === 0 ? "-18%" : "68%", top: activeIndex % 2 === 0 ? "64%" : "22%" }} transition={{ layout: { type: "spring", stiffness: 90, damping: 22 }, backgroundColor: { duration: reducedMotion ? 0 : 0.6 }, borderRadius: { duration: reducedMotion ? 0 : 0.6 } }} aria-hidden="true" />
 
       <div className="relative z-10 flex min-h-0 flex-1 items-center py-8" aria-live="polite" aria-atomic="true">
         <AnimatePresence mode="wait" initial={false}>
           <motion.article key={current.id} className="story-content w-full" initial={{ opacity: 0, y: reducedMotion ? 0 : 18, scale: reducedMotion ? 1 : 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: reducedMotion ? 0 : -12, scale: reducedMotion ? 1 : 1.02 }} transition={{ duration: reducedMotion ? 0.12 : 0.38, ease: "easeOut" }}>
-            {current.render({ stats, index: activeIndex, total: availableScreens.length })}
+            {current.render({ stats, archive: archive!, index: activeIndex, total: availableScreens.length, onRestart: restart, onExit: exitToHome })}
           </motion.article>
         </AnimatePresence>
       </div>
