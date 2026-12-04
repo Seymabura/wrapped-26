@@ -22,6 +22,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .display-type { font-family: var(--font-bricolage), sans-serif; font-variation-settings: "wdth" 85, "wght" 800; }
 .tabular-numbers { font-variant-numeric: tabular-nums; }
 .speech-bubble { position: relative; border-radius: 44% 46% 43% 48% / 42% 40% 47% 45%; }
+.speech-bubble.absolute { position: absolute; }
 .speech-bubble::after { position: absolute; bottom: -7%; left: 16%; width: 27%; aspect-ratio: 1; background: inherit; clip-path: polygon(0 0, 100% 0, 0 100%); content: ""; transform: rotate(8deg); }
 .intro-letter { animation: letter-in 420ms both cubic-bezier(.2,.8,.2,1); }
 .intro-shape { animation: shape-in 400ms 350ms both cubic-bezier(.2,.8,.2,1); }

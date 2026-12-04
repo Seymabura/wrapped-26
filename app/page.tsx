@@ -145,9 +145,9 @@ export default function Home() {
 
     <section id="top" className="relative isolate flex min-h-[730px] items-center overflow-hidden px-5 pb-14 pt-28 sm:min-h-[780px] sm:px-8 lg:min-h-[820px] lg:px-12" style={{ backgroundColor: themes.cobalt.background, color: themes.cobalt.text }}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="speech-bubble absolute right-[6%] top-[18%] hidden h-48 w-64 items-center justify-center xl:flex xl:h-56 xl:w-72" style={{ backgroundColor: themes.peach.background }}>
+        <div className="speech-bubble absolute right-[6%] top-[18%] hidden h-48 w-64 flex-col items-center justify-center gap-1 xl:flex xl:h-56 xl:w-72" style={{ backgroundColor: themes.peach.background }}>
           <span className="display-type rotate-[-8deg] text-2xl font-extrabold text-[#17134A]">bu sene de</span>
-          <span className="display-type absolute left-12 top-[55%] rotate-[-8deg] text-3xl font-extrabold text-[#17134A]">buradaydın.</span>
+          <span className="display-type rotate-[-8deg] text-3xl font-extrabold text-[#17134A]">buradaydın.</span>
         </div>
         <span className="intro-shape absolute right-[11%] top-[56%] h-16 w-16 rounded-full" style={{ backgroundColor: themes.nightInk.shape }} />
         <span className="intro-shape intro-shape-later absolute right-[16%] top-[72%] hidden h-6 w-36 rounded-full xl:block" style={{ backgroundColor: themes.fuchsia.background }} />
@@ -155,7 +155,7 @@ export default function Home() {
       </div>
 
       <div className="relative mx-auto w-full max-w-7xl">
-        <h1 aria-label="Wrapped'26" className="display-type max-w-[1000px] text-[clamp(4.25rem,12vw,10rem)] font-extrabold leading-[0.82] tracking-[-0.075em]">
+        <h1 aria-label="Wrapped'26" className="display-type max-w-[1000px] text-[clamp(2.25rem,11vw,10rem)] font-extrabold leading-[0.82] tracking-[-0.02em]">
           {titleLetters.map((letter, index) => <span key={`${letter}-${index}`} aria-hidden="true" className="intro-letter inline-block" style={{ animationDelay: `${index * 35}ms` }}>{letter === " " ? "\u00a0" : letter}</span>)}
         </h1>
         <p className="mt-8 max-w-[58ch] text-lg font-medium leading-7 text-white sm:text-xl sm:leading-8">2026&apos;da TL&apos;de ne yaptıysan, burada.</p>
