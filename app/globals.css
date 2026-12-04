@@ -26,8 +26,17 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .intro-letter { animation: letter-in 420ms both cubic-bezier(.2,.8,.2,1); }
 .intro-shape { animation: shape-in 400ms 350ms both cubic-bezier(.2,.8,.2,1); }
 .intro-shape-later { animation-delay: 400ms; }
+.story-surround { background: color-mix(in srgb, var(--story-background), #000 38%); touch-action: none; }
+.story-stage { max-height: 100dvh; }
+.story-shared-shape { width: min(78vw, 34rem); aspect-ratio: 1; border-radius: 43% 57% 38% 62% / 46% 35% 65% 54%; transform: translate(-50%, -50%); }
+.story-control { display: grid; width: 2.75rem; height: 2.75rem; place-items: center; border: 1px solid currentColor; border-radius: 999px; background: color-mix(in srgb, var(--story-background), #000 18%); color: inherit; }
+.story-control:hover { transform: scale(1.05); }
 @keyframes letter-in { from { opacity: 0; transform: translateY(34px) rotate(-5deg); } to { opacity: 1; transform: translateY(0) rotate(0); } }
 @keyframes shape-in { from { opacity: 0; transform: scale(.35); } to { opacity: 1; transform: scale(1); } }
+
+@media (min-width: 640px) {
+  .story-stage { width: min(100vw, 56.25dvh); aspect-ratio: 9 / 16; max-height: 92dvh; border: 1px solid rgb(255 255 255 / .18); box-shadow: 0 24px 90px rgb(0 0 0 / .28); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

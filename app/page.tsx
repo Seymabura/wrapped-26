@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
 import Link from "next/link";
-import { Check, FileText, LoaderCircle, LockKeyhole, ShieldCheck, Upload, X } from "lucide-react";
+import { ArrowUpRight, Check, FileText, LoaderCircle, LockKeyhole, ShieldCheck, Upload, X } from "lucide-react";
 import { useAppState } from "../components/app-state";
 import { isAcceptedArchiveFileName } from "../lib/parse";
 import { parseFilesInWorker } from "../lib/worker-client";
@@ -207,6 +207,7 @@ export default function Home() {
                 <div className="border-t-4 border-[#17134A] pt-3"><p className="text-sm font-semibold">2026 tweetlerin</p><p className="display-type tabular-numbers mt-1 text-4xl font-extrabold">{stats?.totals.tweets.toLocaleString("tr-TR") ?? "—"}</p></div>
                 <div className="border-t-4 border-[#2E3BFF] pt-3"><p className="text-sm font-semibold">Cevap verdiğin kişi</p><p className="display-type tabular-numbers mt-1 text-4xl font-extrabold">{stats?.social.distinctPeople.toLocaleString("tr-TR") ?? "—"}</p></div>
                 <div className="border-t-4 border-[#FF3D8B] pt-3"><p className="text-sm font-semibold">Aktif gün</p><p className="display-type tabular-numbers mt-1 text-4xl font-extrabold">{stats?.time.activeDays.toLocaleString("tr-TR") ?? "—"}</p></div>
+                <Link href="/wrapped" className="sm:col-span-3 inline-flex min-h-12 w-fit items-center gap-2 bg-[#17134A] px-5 py-3 text-base font-bold text-[#F1EEFF] transition-transform hover:-translate-y-0.5">Hikâyeni izle <ArrowUpRight size={18} aria-hidden="true" /></Link>
                 {stats?.totals.tweets === 0 && <p className="sm:col-span-3 border-t border-[#17134A]/20 pt-4 text-lg font-semibold">2026’da hiç tweet atmamışsın. Saygı duyuyoruz, huzurlu bir yıl 🧘</p>}
               </div>}
               <p className="mt-5 text-sm">{archive?.filesRead.length ?? 0} dosya okundu.</p>
