@@ -5,6 +5,7 @@ import { Pause, Play, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { useRouter } from "next/navigation";
 import { themes } from "../../lib/theme";
+import { GradientBand } from "./GradientBand";
 import { useAppState } from "../app-state";
 import { getAvailableScreens } from "./story-utils";
 import type { StoryScreen } from "./types";
@@ -113,23 +114,23 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
     else next();
   };
 
-  if (!stats) return <main className="grid min-h-dvh place-items-center bg-[#17134A] text-[#F1EEFF]" aria-live="polite"><p>Hikâyen hazırlanıyor…</p></main>;
-  if (!current) return <main className="grid min-h-dvh place-items-center bg-[#F1EEFF] p-6 text-[#17134A]">
+  if (!stats) return <main className="grid min-h-dvh place-items-center bg-[#2B1420] text-[#FCE6EE]" aria-live="polite"><p>Hikâyen hazırlanıyor…</p></main>;
+  if (!current) return <main className="grid min-h-dvh place-items-center bg-[#FCE6EE] p-6 text-[#2B1420]">
     <div className="max-w-md text-center"><p className="display-type text-3xl font-bold">Bu arşivde gösterecek hikâye verisi yok.</p>
-      <div className="mt-6 flex justify-center gap-3"><button type="button" onClick={exitToHome} className="border border-current px-4 py-3 font-bold">Ana sayfaya dön</button><button type="button" onClick={() => { clearData(); router.replace("/"); }} className="bg-[#17134A] px-4 py-3 font-bold text-[#F1EEFF]">Verilerimi sil</button></div>
+      <div className="mt-6 flex justify-center gap-3"><button type="button" onClick={exitToHome} className="border border-current px-4 py-3 font-bold">Ana sayfaya dön</button><button type="button" onClick={() => { clearData(); router.replace("/"); }} className="bg-[#2B1420] px-4 py-3 font-bold text-[#FCE6EE]">Verilerimi sil</button></div>
     </div>
   </main>;
   const theme = themes[current.theme];
 
   return <main
-    className={"story-surround mesh-surface relative grid min-h-dvh place-items-center overflow-hidden" + (shareDialogOpen ? " story-share-mode" : "")}
-    style={{ "--story-background": theme.background, "--surface": theme.background, "--story-text": theme.text, "--story-accent": theme.shape, "--mesh-a": theme.meshA, "--mesh-b": theme.meshB, "--mesh-c": theme.meshC } as React.CSSProperties}
+    className={"story-surround relative grid min-h-dvh place-items-center overflow-hidden" + (shareDialogOpen ? " story-share-mode" : "")}
+    style={{ "--story-background": theme.background, "--story-text": theme.text, "--story-accent": theme.accent, "--story-muted": theme.muted } as React.CSSProperties}
     onPointerDown={onPointerDown}
     onPointerUp={onPointerUp}
     onPointerCancel={() => { if (holdTimer.current !== null) window.clearTimeout(holdTimer.current); downPoint.current = null; }}
     onClick={(event) => { if (swipeHandled.current) { swipeHandled.current = false; event.preventDefault(); } }}
   >
-    <section className="story-stage mesh-surface relative isolate flex h-dvh w-full flex-col overflow-hidden px-6 pb-8 pt-5 sm:px-8" style={{ "--surface": theme.background, "--story-background": theme.background, "--story-text": theme.text, "--story-accent": theme.shape, "--mesh-a": theme.meshA, "--mesh-b": theme.meshB, "--mesh-c": theme.meshC, color: theme.text } as React.CSSProperties} aria-label={`Wrapped'26 hikâyesi, ${activeIndex + 1}. ekran, toplam ${availableScreens.length} ekran`}>
+    <section data-dark={theme.background === "#2B1420" || undefined} className="story-stage relative isolate flex h-dvh w-full max-w-[34rem] flex-col overflow-hidden px-6 pb-7 pt-5 transition-colors duration-500 sm:my-4 sm:h-[min(100dvh-2rem,920px)] sm:rounded-[28px] sm:px-8" style={{ "--story-background": theme.background, "--story-text": theme.text, "--story-accent": theme.accent, "--story-muted": theme.muted, color: theme.text } as React.CSSProperties} aria-label={`Wrapped'26 hikâyesi, ${activeIndex + 1}. ekran, toplam ${availableScreens.length} ekran`}>
       <div className="relative z-30 flex items-center gap-1.5" role="progressbar" aria-label="Hikâye ilerlemesi" aria-valuemin={1} aria-valuemax={availableScreens.length} aria-valuenow={activeIndex + 1} aria-valuetext={`${activeIndex + 1} / ${availableScreens.length}${current.manualAdvance ? ", bu ekranda bekliyor" : ""}`}>
         {availableScreens.map((screen, itemIndex) => <span key={screen.id} data-manual={screen.manualAdvance || undefined} className="story-progress-segment h-1 flex-1 overflow-hidden rounded-full bg-current/20">
           <span className="story-progress-track block h-full origin-left rounded-full bg-current" style={{ transform: `scaleX(${itemIndex < activeIndex ? 1 : itemIndex === activeIndex ? progress : 0})` }} />
@@ -142,7 +143,11 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
         <button type="button" onClick={() => { clearData(); router.replace("/"); }} className="story-control" aria-label="Verilerimi sil ve çık"><Trash2 size={18} aria-hidden="true" /></button>
       </div>
 
-      <motion.div layout={!reducedMotion} layoutId={reducedMotion ? undefined : "wrapped-story-shape"} className="story-shared-shape pointer-events-none absolute z-0" style={{ backgroundColor: theme.shape, borderRadius: activeIndex % 2 === 0 ? "43% 57% 38% 62% / 46% 35% 65% 54%" : "58% 42% 61% 39% / 36% 58% 42% 64%", left: activeIndex % 2 === 0 ? "-18%" : "68%", top: activeIndex % 2 === 0 ? "64%" : "22%" }} transition={{ layout: { type: "spring", stiffness: 90, damping: 22 }, backgroundColor: { duration: reducedMotion ? 0 : 0.6 }, borderRadius: { duration: reducedMotion ? 0 : 0.6 } }} aria-hidden="true" />
+      <AnimatePresence initial={false}>
+        <motion.div key={current.id + "-band"} className="absolute inset-0 z-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reducedMotion ? 0 : 0.6 }}>
+          <GradientBand theme={theme} height={current.id === "opening" || current.id === "summary" ? "42%" : "24%"} />
+        </motion.div>
+      </AnimatePresence>
 
       <div className="relative z-10 flex min-h-0 flex-1 items-center py-8" aria-live="polite" aria-atomic="true">
         <AnimatePresence mode="wait" initial={false}>
@@ -152,8 +157,8 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
         </AnimatePresence>
       </div>
 
-      {paused && <div className="absolute inset-0 z-20 grid place-items-center bg-black/25" aria-live="polite"><p className="rounded-full border border-current/50 px-5 py-2 text-sm font-bold">Duraklatıldı</p></div>}
-      <p className="relative z-30 mt-auto text-center text-xs font-medium opacity-70">{current.manualAdvance ? "Okumayı bitirince dokun veya → tuşuna bas" : "İleri · dokun / →    Geri · ←"}</p>
+      {paused && <div className="absolute inset-0 z-20 grid place-items-center bg-black/15 backdrop-blur-[2px]" aria-live="polite"><p className="rounded-full border border-current/50 px-5 py-2 text-sm font-bold">Duraklatıldı</p></div>}
+      <p className="relative z-30 mt-auto text-center text-xs font-medium opacity-70">{current.manualAdvance ? "Bitince dokun" : "Dokun · ileri"}</p>
     </section>
   </main>;
 }

@@ -151,7 +151,7 @@ export function ShareCard({ stats, username }: { stats: WrappedStats; username: 
         <Poster ref={posterRef} stats={stats} username={username} hidden={hidden} size={size} />
       </div>
       <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={save} disabled={busy} className="inline-flex min-h-12 items-center gap-2 bg-[#17134A] px-4 py-3 font-bold text-[#F1EEFF] disabled:opacity-60"><Download size={18} aria-hidden="true" /> PNG kaydet</button>
+        <button type="button" onClick={save} disabled={busy} className="inline-flex min-h-12 items-center gap-2 bg-[#2B1420] px-4 py-3 font-bold text-[#FCE6EE] disabled:opacity-60"><Download size={18} aria-hidden="true" /> PNG kaydet</button>
         <button type="button" onClick={share} disabled={busy} className="inline-flex min-h-12 items-center gap-2 border-2 border-current px-4 py-[10px] font-bold disabled:opacity-60"><Share2 size={18} aria-hidden="true" /> Paylaş</button>
       </div>
     </div>

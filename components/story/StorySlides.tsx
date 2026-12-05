@@ -2,234 +2,332 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { useState } from "react";
+import { X } from "lucide-react";
 import { StoryCounter } from "./StoryCounter";
 import { StoryWordReveal } from "./StoryWordReveal";
-import { X } from "lucide-react";
 import { ShareCard } from "./ShareCard";
-import { activityCopy, formatsCopy, laughCopy, loveCopy, monthCopy, nightCopy, openingCopy, quietCopy, styleCopy, summaryCopy, topTweetsCopy, volumeCopy, winsCopy } from "../../lib/copy";
-import type { ArchiveTweet, RankedTweet, WrappedStats } from "../../lib/types";
+import { activityCopy, nightCopy } from "../../lib/copy";
+import type { ArchiveTweet, WrappedStats } from "../../lib/types";
+import type { MoodExample } from "../../lib/mood";
 import type { StoryScreenContext } from "./types";
 
 const number = (value: number) => value.toLocaleString("tr-TR");
-const months = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+const percent = (value: number) => "%" + Math.round(value * 100);
+const shortMonths = ["O", "Ş", "M", "N", "M", "H", "T", "A", "E", "E", "K", "A"];
 const monthNames = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
-const weekdayAdverbs: Record<string, string> = { Pazartesi: "Pazartesileri", Salı: "Salıları", Çarşamba: "Çarşambaları", Perşembe: "Perşembeleri", Cuma: "Cumaları", Cumartesi: "Cumartesileri", Pazar: "Pazarları" };
+const locative = (m: number) => {
+  const map: Record<string, string> = { Ocak: "Ocak'ta", Şubat: "Şubat'ta", Mart: "Mart'ta", Nisan: "Nisan'da", Mayıs: "Mayıs'ta", Haziran: "Haziran'da", Temmuz: "Temmuz'da", Ağustos: "Ağustos'ta", Eylül: "Eylül'de", Ekim: "Ekim'de", Kasım: "Kasım'da", Aralık: "Aralık'ta" };
+  return map[monthNames[m]];
+};
+const monthOf = (date: string) => {
+  const d = new Date(date);
+  return Number.isNaN(d.getTime()) ? null : Number(new Intl.DateTimeFormat("en", { timeZone: "Europe/Istanbul", month: "numeric" }).format(d)) - 1;
+};
+const excerpt = (text: string, max = 140) => {
+  const clean = text.replace(/^(?:@\w+\s*)+/, "").replace(/https?:\/\/\S+/g, "").trim();
+  const parts = Array.from(clean);
+  return parts.length > max ? parts.slice(0, max).join("").trimEnd() + "…" : clean;
+};
 
-function StoryTitle({ children, className = "" }: { children: string | number; className?: string }) {
-  return <h2 className={"story-title max-w-[22ch] text-[clamp(1.75rem,6vw,2.25rem)] font-semibold leading-[1.12] tracking-[-0.035em] " + className}><StoryWordReveal text={String(children)} /></h2>;
+function Title({ children, className = "" }: { children: string; className?: string }) {
+  return <h2 className={"story-title " + className}><StoryWordReveal text={children} /></h2>;
+}
+
+function Kicker({ children }: { children: string }) {
+  return <p className="story-kicker">{children}</p>;
+}
+
+function Rows({ children, label }: { children: React.ReactNode; label: string }) {
+  return <ol className="mt-6" aria-label={label}>{children}</ol>;
+}
+
+function Row({ index, title, meta, side, delay = 0 }: { index: number; title: React.ReactNode; meta?: React.ReactNode; side?: React.ReactNode; delay?: number }) {
+  const reducedMotion = useReducedMotion();
+  return <motion.li className="rank-row" initial={reducedMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: reducedMotion ? 0 : 0.25 + delay * 0.08, ease: [0.2, 0.8, 0.2, 1] }}>
+    <span className="rank-num">{index}</span>
+    <div className="min-w-0"><p className="rank-title">{title}</p>{meta && <p className="rank-meta">{meta}</p>}</div>
+    {side ? <span className="text-sm tabular-nums" style={{ color: "var(--story-muted)" }}>{side}</span> : <span />}
+  </motion.li>;
+}
+
+function Quote({ tweet, label }: { tweet: MoodExample; label: string }) {
+  const m = monthOf(tweet.date);
+  return <figure className="quote-card mt-6">
+    <blockquote className="text-[1.3rem] font-medium leading-snug tracking-[-0.015em]">{excerpt(tweet.text, 200)}</blockquote>
+    <figcaption className="mt-3 text-sm" style={{ color: "var(--story-muted)" }}>{label} · {number(tweet.likes)} beğeni{m !== null ? " · " + monthNames[m] : ""}</figcaption>
+  </figure>;
 }
 
 function ActivityCalendar({ archive }: { archive: ArchiveTweet[] }) {
   const formatter = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit" });
-  const yearFormatter = new Intl.DateTimeFormat("en", { timeZone: "Europe/Istanbul", year: "numeric" });
-  const tweetDays = new Set(archive.filter((tweet) => !tweet.isRetweet).flatMap((tweet) => {
-    const date = new Date(tweet.createdAt);
-    return Number.isNaN(date.getTime()) || yearFormatter.format(date) !== "2026" ? [] : [formatter.format(date)];
-  }));
-  const days = Array.from({ length: 365 }, (_, index) => new Date(Date.UTC(2026, 0, index + 1)).toISOString().slice(0, 10));
-  const retweetDays = new Set(archive.filter((tweet) => tweet.isRetweet).flatMap((tweet) => {
-    const date = new Date(tweet.createdAt);
-    return Number.isNaN(date.getTime()) || yearFormatter.format(date) !== "2026" ? [] : [formatter.format(date)];
-  }));
-  return <div className="mt-6 grid grid-flow-col grid-rows-7 gap-[3px]" role="img" aria-label={tweetDays.size + " tweet atılan gün, 2026 takviminde"}>
-    {days.map((day, index) => <span key={day} title={day + (tweetDays.has(day) ? " · tweet" : retweetDays.has(day) ? " · yalnızca RT" : " · boş")} className="aspect-square w-full rounded-full calendar-dot" style={{ animationDelay: `${index * 3}ms`, backgroundColor: tweetDays.has(day) ? "var(--story-accent)" : "transparent", borderColor: tweetDays.has(day) ? "transparent" : retweetDays.has(day) ? "color-mix(in srgb, var(--story-accent) 55%, transparent)" : "color-mix(in srgb, currentColor 28%, transparent)", opacity: tweetDays.has(day) ? 1 : retweetDays.has(day) ? 0.5 : 1 }} />)}
+  const dayOf = (tweet: ArchiveTweet) => { const d = new Date(tweet.createdAt); return Number.isNaN(d.getTime()) ? "" : formatter.format(d); };
+  const tweetDays = new Set(archive.filter((t) => !t.isRetweet).map(dayOf));
+  const days = Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2026, 0, i + 1)).toISOString().slice(0, 10));
+  return <div className="mt-7 grid grid-flow-col grid-rows-7 gap-[3px]" role="img" aria-label={`${tweetDays.size} gün tweet atıldı`}>
+    {days.map((day, i) => <span key={day} className="calendar-dot aspect-square w-full rounded-full" style={{ animationDelay: `${i * 2}ms`, borderColor: "transparent", backgroundColor: tweetDays.has(day) ? "var(--story-accent)" : "color-mix(in srgb, currentColor 12%, transparent)" }} />)}
   </div>;
 }
 
 function HourDial({ hours, activeHour }: { hours: number[]; activeHour: number }) {
   const reducedMotion = useReducedMotion();
   const max = Math.max(1, ...hours);
-  return <div className="mx-auto mt-7 aspect-square w-full max-w-[260px]" role="img" aria-label="24 saatlik tweet kadranı">
+  return <div className="mx-auto mt-6 aspect-square w-full max-w-[250px]" role="img" aria-label={`En çok saat ${activeHour}:00 civarında yazdın`}>
     <svg viewBox="0 0 220 220" className="h-full w-full overflow-visible" aria-hidden="true">
       {hours.map((value, hour) => {
-        const angle = (hour / 24) * Math.PI * 2 - Math.PI / 2;
-        const inner = 74, outer = 78 + value / max * 25;
-        const x1 = 110 + Math.cos(angle) * inner, y1 = 110 + Math.sin(angle) * inner;
-        const x2 = 110 + Math.cos(angle) * outer, y2 = 110 + Math.sin(angle) * outer;
-        return <motion.line key={hour} x1={x1} y1={y1} x2={x2} y2={y2} stroke={hour === activeHour ? "var(--story-accent)" : "currentColor"} strokeWidth={hour === activeHour ? 3 : 1.5} strokeLinecap="round" initial={reducedMotion ? false : { opacity: 0, pathLength: 0 }} animate={{ opacity: hour === activeHour ? 1 : 0.62, pathLength: 1 }} transition={{ duration: reducedMotion ? 0 : 0.5, delay: reducedMotion ? 0 : hour * 0.012 }} />;
+        const a = (hour / 24) * Math.PI * 2 - Math.PI / 2, r1 = 70, r2 = 74 + (value / max) * 32;
+        return <motion.line key={hour} x1={110 + Math.cos(a) * r1} y1={110 + Math.sin(a) * r1} x2={110 + Math.cos(a) * r2} y2={110 + Math.sin(a) * r2} stroke={hour === activeHour ? "var(--story-accent)" : "currentColor"} strokeWidth={hour === activeHour ? 5 : 3} strokeLinecap="round" initial={reducedMotion ? false : { opacity: 0, pathLength: 0 }} animate={{ opacity: hour === activeHour ? 1 : 0.35, pathLength: 1 }} transition={{ duration: 0.5, delay: reducedMotion ? 0 : hour * 0.015 }} />;
       })}
-      <circle cx="110" cy="110" r="67" fill="none" stroke="currentColor" strokeOpacity=".15" />
-      <text x="110" y="106" textAnchor="middle" className="dial-time">{activeHour.toString().padStart(2, "0")}:00</text>
-      <text x="110" y="126" textAnchor="middle" className="dial-caption">EN AKTİF SAAT</text>
+      <text x="110" y="118" textAnchor="middle" className="dial-time">{String(activeHour).padStart(2, "0")}:00</text>
     </svg>
   </div>;
 }
 
-function MonthCircles({ months: counts, activeMonth }: { months: number[]; activeMonth: string | null }) {
+function MonthDots({ counts, top, low }: { counts: number[]; top: number; low: number }) {
   const reducedMotion = useReducedMotion();
   const max = Math.max(1, ...counts);
-  return <div className="mt-8">
-    <div className="flex items-end justify-between gap-1" role="img" aria-label="Aylara göre tweet sayıları">
-      {counts.map((value, index) => {
-        const active = monthNames[index] === activeMonth;
-        const diameter = 10 + (value / max) * 22;
-        return <div key={index} className="flex min-w-0 flex-1 flex-col items-center gap-2" title={monthNames[index] + " · " + number(value) + " tweet"}>
-          <motion.span className="month-dot block rounded-full" style={{ width: diameter, height: diameter, backgroundColor: active ? "var(--story-accent)" : "color-mix(in srgb, var(--story-accent) 25%, transparent)" }} initial={reducedMotion ? false : { scale: 0.35, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: reducedMotion ? 0 : 0.45, delay: reducedMotion ? 0 : index * 0.025 }} />
-          <span className="text-[10px] leading-none">{months[index]}</span>
-        </div>;
-      })}
-    </div>
-    <p className="mt-6 text-sm leading-5">{counts.map((value) => value).filter((value) => value > 0).length} ay · {number(counts.reduce((sum, count) => sum + count, 0))} tweet</p>
-  </div>;
-}
-
-function TopTweetShowcase({ tweets }: { tweets: RankedTweet[] }) {
-  const excerpt = (text: string) => {
-    const parts = typeof Intl.Segmenter === "function" ? Array.from(new Intl.Segmenter("tr", { granularity: "grapheme" }).segment(text), ({ segment }) => segment) : Array.from(text);
-    return parts.length > 160 ? parts.slice(0, 160).join("").trimEnd() + "…" : text;
-  };
-  return <ol className="story-manual-scroll mt-5 space-y-0 overflow-y-auto pr-1" aria-label="En çok beğenilen 10 tweet">
-    {tweets.slice(0, 10).map((tweet, index) => <li key={tweet.id} className="tweet-rank-row grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 border-t border-current/15 py-3" style={{ animationDelay: `${index * 50}ms` }}>
-      <span className="font-serif text-xl tabular-nums opacity-60">{index + 1}</span>
-      <div className="min-w-0"><p className="tweet-excerpt text-sm leading-5">{excerpt(tweet.text)}</p><p className="mt-1.5 text-xs tabular-nums opacity-70">{number(tweet.likes)} beğeni</p></div>
-    </li>)}
-  </ol>;
-}
-
-function TweetSnippet({ tweet, label }: { tweet: RankedTweet | null; label: string }) {
-  if (!tweet || (label === "En çok beğenilen" ? tweet.likes <= 0 : tweet.retweets <= 0)) return null;
-  const parts = typeof Intl.Segmenter === "function" ? Array.from(new Intl.Segmenter("tr", { granularity: "grapheme" }).segment(tweet.text), ({ segment }) => segment) : Array.from(tweet.text);
-  return <article className="mt-5 border-l-4 border-current pl-4">
-    <h3 className="text-sm font-bold">{label}</h3>
-    <p className="mt-2 text-lg leading-6">{parts.length > 140 ? parts.slice(0, 140).join("") + "…" : tweet.text}</p>
-    <p className="mt-2 text-sm">{number(label === "En çok beğenilen" ? tweet.likes : tweet.retweets)} {label === "En çok beğenilen" ? "beğeni" : "RT"}</p>
-  </article>;
-}
-
-function WordCloud({ words }: { words: WrappedStats["topics"]["words"] }) {
-  const visible = words.slice(0, 10);
-  const max = Math.max(1, ...visible.map(({ count }) => count));
-  return <ol className="mt-5 space-y-1" aria-label="En sık kullandığın kelimeler">
-    {visible.map(({ value, count }, index) => {
-      const ratio = count / max;
-      const size = 1 + ratio * 0.55;
-      return <li key={value} className="flex items-baseline gap-3 border-b border-current/10 py-1.5"><span className="w-6 shrink-0 text-xs tabular-nums opacity-55">{String(index + 1).padStart(2, "0")}</span><span className="font-medium leading-6" style={{ fontSize: `clamp(1rem, ${size}rem, 1.55rem)` }}>{value}</span><span className="ml-auto text-xs tabular-nums opacity-65">{number(count)}</span></li>;
+  return <div className="mt-8 flex items-end justify-between gap-1" role="img" aria-label="Aylara göre tweet sayıları">
+    {counts.map((value, i) => {
+      const size = 8 + Math.sqrt(value / max) * 26;
+      return <div key={i} className="flex flex-1 flex-col items-center gap-2">
+        <motion.span className="block rounded-full" style={{ width: size, height: size, backgroundColor: i === top ? "var(--story-accent)" : i === low ? "transparent" : "color-mix(in srgb, currentColor 22%, transparent)", border: i === low ? "1.5px solid currentColor" : undefined }} initial={reducedMotion ? false : { scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 220, damping: 18, delay: reducedMotion ? 0 : 0.2 + i * 0.04 }} />
+        <span className="text-[11px]" style={{ fontWeight: i === top || i === low ? 700 : 400 }}>{shortMonths[i]}</span>
+      </div>;
     })}
-  </ol>;
+  </div>;
 }
 
-function FormatList({ formats }: { formats: WrappedStats["formats"] }) {
-  const labels = { text: "Metin", photo: "Fotoğraf", quote: "Alıntı", video: "Video", gif: "GIF" };
-  const colors = { text: "#2A3BD8", photo: "#E8578A", quote: "#F4A672", video: "#8FCFB4", gif: "#A2A2C4" };
-  const visible = formats.filter(({ count }) => count > 0);
-  return <div className="mt-7">
-    <div className="format-strip flex h-5 overflow-hidden rounded-full" role="img" aria-label={visible.map(({ type, percent }) => `${labels[type]} ${Math.round(percent)}%`).join(", ")}>
-      {visible.map(({ type, percent }) => <span key={type} style={{ width: `${percent}%`, backgroundColor: colors[type] }} />)}
-    </div>
-    <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">{visible.map(({ type, percent }) => <li key={type} className="flex items-center gap-2 text-sm"><span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: colors[type] }} /><span>{labels[type]}</span><span className="ml-auto tabular-nums opacity-70">%{Math.round(percent)}</span></li>)}</ul>
-  </div>;
+function ToneLine({ tones }: { tones: Array<number | null> }) {
+  const reducedMotion = useReducedMotion();
+  const pts = tones.map((v, i) => (v === null ? null : { x: 10 + i * (300 / 11), v })).filter(Boolean) as Array<{ x: number; v: number }>;
+  if (pts.length < 3) return null;
+  const min = Math.min(...pts.map((p) => p.v)), max = Math.max(...pts.map((p) => p.v)), span = max - min || 1;
+  const y = (v: number) => 70 - ((v - min) / span) * 56;
+  const d = pts.map((p, i) => (i ? "L" : "M") + p.x.toFixed(1) + " " + y(p.v).toFixed(1)).join(" ");
+  const best = pts.reduce((a, b) => (b.v > a.v ? b : a)), worst = pts.reduce((a, b) => (b.v < a.v ? b : a));
+  return <svg viewBox="0 0 320 96" className="mt-7 w-full overflow-visible" role="img" aria-label="Aylara göre ruh hâli çizgisi">
+    <motion.path d={d} fill="none" stroke="var(--story-accent)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" initial={reducedMotion ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.2, ease: "easeInOut", delay: 0.3 }} />
+    <circle cx={best.x} cy={y(best.v)} r="5" fill="var(--story-accent)" />
+    <circle cx={worst.x} cy={y(worst.v)} r="5" fill="var(--story-background)" stroke="currentColor" strokeWidth="1.5" />
+    {shortMonths.map((m, i) => <text key={i} x={10 + i * (300 / 11)} y="92" textAnchor="middle" fontSize="10" fill="currentColor" opacity=".6">{m}</text>)}
+  </svg>;
 }
 
 function SummarySlide({ stats, username, onRestart, onExit, onPause, onResume }: StoryScreenContext) {
   const [sharing, setSharing] = useState(false);
+  const mood = stats.mood;
   if (sharing) return <div className="story-share-dialog" role="dialog" aria-modal="true" aria-labelledby="share-dialog-title">
     <div className="story-share-dialog-inner">
-      <div className="flex items-center justify-between gap-3"><h2 id="share-dialog-title" className="display-type text-2xl font-bold">Paylaşım kartın</h2><button type="button" onClick={() => { setSharing(false); onResume(); }} className="story-control" aria-label="Paylaşım kartını kapat"><X size={20} aria-hidden="true" /></button></div>
+      <div className="flex items-center justify-between gap-3"><h2 id="share-dialog-title" className="display-type text-2xl">Paylaşım kartın</h2><button type="button" onClick={() => { setSharing(false); onResume(); }} className="story-control" aria-label="Paylaşım kartını kapat"><X size={20} aria-hidden="true" /></button></div>
       <ShareCard stats={stats} username={username} />
     </div>
   </div>;
+  const cells: Array<[string, string]> = [
+    ["Tweet", number(stats.totals.tweets)],
+    ["Aldığın beğeni", number(stats.totals.likes)],
+    ["Gece tweet'leri", percent(stats.time.nightRatio)],
+    ["Konuştuğun kişi", number(stats.social.distinctPeople)],
+  ];
+  const extras: Array<[string, string]> = [];
+  if (mood.obsession) extras.push(["Yılın konusu", mood.obsession.label]);
+  if (mood.loveMonth !== null) extras.push(["Flört mevsimi", monthNames[mood.loveMonth]]);
+  if (mood.feelings[0]) extras.push(["Baskın duygun", mood.feelings[0].label]);
+  if (stats.time.activeMonth) extras.push(["En hareketli ay", stats.time.activeMonth]);
   return <div>
-    <p className="text-base font-bold">Wrapped&apos;26</p>
-    <StoryTitle className="mt-3">Yılından kalanlar.</StoryTitle>
-    <p className="mt-3 text-base">{summaryCopy(stats.totals.tweets)}</p>
-    <div className="mt-7 grid grid-cols-2 gap-x-5 gap-y-6">
-      <div><p className="text-xs">Tweet</p><p className="serif-type mt-1 text-3xl"><StoryCounter value={stats.totals.tweets} /></p></div>
-      <div><p className="text-xs">Beğeni</p><p className="serif-type mt-1 text-3xl"><StoryCounter value={stats.totals.likes} /></p></div>
-      <div><p className="text-xs">Aktif gün</p><p className="serif-type mt-1 text-2xl">{number(stats.time.activeDays)} / {number(stats.time.elapsedDays)}</p></div>
-      <div><p className="text-xs">En uzun seri</p><p className="serif-type mt-1 text-2xl">{number(stats.time.longestStreak.days)} gün</p></div>
-      <div><p className="text-xs">En aktif saat</p><p className="serif-type mt-1 text-2xl">{stats.time.activeHour === null ? "—" : stats.time.activeHour.toString().padStart(2, "0") + ":00"}</p></div>
-      <div><p className="text-xs">Yanıt verilen kişi</p><p className="serif-type mt-1 text-2xl">{number(stats.social.distinctPeople)}</p></div>
-    </div>
-    <div className="mt-7 flex flex-wrap gap-3">
-      <button type="button" onClick={() => { onPause(); setSharing(true); }} className="min-h-12 rounded-full bg-[#E9E6F5] px-5 py-3 text-sm font-medium text-[#0E1030]">Yılını paylaş</button>
-      <button type="button" onClick={onRestart} className="min-h-12 rounded-full border border-current/30 px-5 py-3 text-sm font-medium">Baştan izle</button>
-      <button type="button" onClick={onExit} className="min-h-12 rounded-full bg-[#0E1030] px-5 py-3 text-sm font-medium text-[#E9E6F5]">Ana sayfaya dön</button>
+    <p className="wordmark text-lg">Wrapped&apos;26{username ? <span className="font-normal opacity-70"> · @{username}</span> : null}</p>
+    <Title className="mt-2">Senin yılın.</Title>
+    <dl className="mt-6 grid grid-cols-2 gap-x-5 gap-y-5">
+      {cells.map(([k, v]) => <div key={k}><dt className="text-sm" style={{ color: "var(--story-muted)" }}>{k}</dt><dd className="serif-type mt-0.5 text-[2.4rem] leading-none">{v}</dd></div>)}
+    </dl>
+    <dl className="mt-6 border-t border-current/15">
+      {extras.map(([k, v]) => <div key={k} className="flex items-baseline justify-between gap-4 border-b border-current/15 py-2.5"><dt className="text-sm" style={{ color: "var(--story-muted)" }}>{k}</dt><dd className="text-right text-lg font-semibold">{v}</dd></div>)}
+    </dl>
+    <div className="mt-6 flex flex-wrap gap-2.5">
+      <button type="button" onClick={() => { onPause(); setSharing(true); }} className="min-h-12 rounded-full bg-[#FCEDEF] px-5 text-sm font-semibold text-[#2B1420]">Yılını paylaş</button>
+      <button type="button" onClick={onRestart} className="min-h-12 rounded-full border border-current/30 px-5 text-sm font-medium">Baştan izle</button>
+      <button type="button" onClick={onExit} className="min-h-12 rounded-full px-4 text-sm font-medium underline underline-offset-4">Ana sayfa</button>
     </div>
   </div>;
 }
 
 export const storySlides = [
   {
-    id: "opening", theme: "cobalt" as const, durationMs: 6_000,
-    render: ({ stats }: StoryScreenContext) => <div className="max-w-[30ch]"><p className="story-kicker">Wrapped&apos;26 · 2026</p><h1 className="display-type mt-4 text-[clamp(1.75rem,6vw,2.25rem)] font-semibold leading-[1.12] tracking-[-0.035em]"><StoryWordReveal text="Bir yılın izleri." /></h1><p className="mt-3 max-w-[42ch] text-base leading-6"><StoryWordReveal text={openingCopy(stats.totals.tweets)} /></p></div>,
+    id: "opening", theme: "blushTop" as const, durationMs: 5_000,
+    render: ({ username }: StoryScreenContext) => <div className="pt-24">
+      <p className="story-kicker">{username ? "@" + username : "2026"}</p>
+      <h1 className="mt-2 text-[clamp(3.6rem,17vw,6.2rem)] font-bold leading-[.86] tracking-[-0.06em]" style={{ fontVariationSettings: '"wdth" 75' }}><StoryWordReveal text="Wrapped'26" /></h1>
+      <p className="mt-5 max-w-[24ch] text-xl leading-snug">Bir yılın tweet&apos;leri, tek hikâyede.</p>
+    </div>,
   },
   {
-    id: "volume", theme: "nightInk" as const,
-    isAvailable: (stats: WrappedStats) => stats.totals.tweets > 0,
-    render: ({ stats }: StoryScreenContext) => <div><p className="story-kicker">Yılın toplamı</p><p className="story-number mt-3"><StoryCounter value={stats.totals.tweets} /></p><StoryTitle className="mt-2">Tweet attın.</StoryTitle><p className="mt-4 text-base leading-6">{volumeCopy(stats.totals.tweets)}</p><dl className="mt-6 grid grid-cols-3 gap-3 border-t border-current/15 pt-4">{[["Tweet", stats.totals.mainTweets], ["Yanıt", stats.totals.replies + stats.totals.selfReplies], ["RT", stats.totals.retweets]].map(([label, value]) => <div key={String(label)}><dt className="text-xs opacity-70">{label}</dt><dd className="serif-type mt-1 text-2xl tabular-nums">{number(Number(value))}</dd></div>)}</dl></div>,
+    id: "volume", theme: "stone" as const,
+    isAvailable: (s: WrappedStats) => s.totals.tweets > 0,
+    render: ({ stats }: StoryScreenContext) => <div>
+      <Kicker>Bu yıl</Kicker>
+      <p className="story-number mt-3"><StoryCounter value={stats.totals.tweets} /></p>
+      <Title className="mt-3">tweet attın.</Title>
+      <dl className="mt-8 grid grid-cols-3 gap-3 border-t border-current/15 pt-4">
+        {([["Tweet", stats.totals.mainTweets], ["Yanıt", stats.totals.replies + stats.totals.selfReplies], ["RT", stats.totals.retweets]] as const).map(([k, v]) => <div key={k}><dt className="text-sm" style={{ color: "var(--story-muted)" }}>{k}</dt><dd className="serif-type mt-1 text-3xl">{number(v)}</dd></div>)}
+      </dl>
+    </div>,
   },
   {
-    id: "calendar", theme: "lavenderPaper" as const,
-    isAvailable: (stats: WrappedStats) => stats.time.activeDays > 0,
-    render: ({ stats, archive }: StoryScreenContext) => {
-      const ratio = stats.time.elapsedDays ? stats.time.activeDays / stats.time.elapsedDays : 0;
-      return <div><p className="story-kicker">Takvim</p><StoryTitle className="mt-3">{`${number(stats.time.activeDays)} günde yazdın.`}</StoryTitle><p className="mt-3 text-sm leading-5">{activityCopy(ratio)}</p><ActivityCalendar archive={archive.tweets} /><p className="mt-4 text-sm">En uzun seri · {number(stats.time.longestStreak.days)} gün</p></div>;
-    },
+    id: "calendar", theme: "stoneLow" as const,
+    isAvailable: (s: WrappedStats) => s.time.activeDays > 0,
+    render: ({ stats, archive }: StoryScreenContext) => <div>
+      <Kicker>Takvim</Kicker>
+      <Title className="mt-2">{`Yılın ${number(stats.time.activeDays)} gününde yazdın.`}</Title>
+      <p className="mt-3 text-base" style={{ color: "var(--story-muted)" }}>{activityCopy(stats.time.elapsedDays ? stats.time.activeDays / stats.time.elapsedDays : 0)}</p>
+      <ActivityCalendar archive={archive.tweets} />
+      <p className="mt-5 text-base">En uzun seri <b>{number(stats.time.longestStreak.days)} gün</b></p>
+    </div>,
   },
   {
-    id: "quiet-days", theme: "fuchsia" as const,
-    isAvailable: (stats: WrappedStats) => stats.time.inactiveDays > 0 || stats.time.onlyRetweetDays > 0 || stats.time.longestBreak.days > 0,
-    render: ({ stats }: StoryScreenContext) => <div><p className="story-kicker">Sessiz günler</p><StoryTitle className="mt-3">Arada durup nefes aldın.</StoryTitle><p className="mt-5 text-base leading-6">{number(stats.time.inactiveDays)} gün tweet yoktu. {number(stats.time.onlyRetweetDays)} gün yalnızca RT attın.</p><p className="mt-4 text-base">En uzun ara · {number(stats.time.longestBreak.days)} gün</p><p className="mt-3 text-sm">{quietCopy(stats.time.inactiveDays + stats.time.onlyRetweetDays)}</p></div>,
+    id: "quiet-days", theme: "blush" as const,
+    isAvailable: (s: WrappedStats) => s.time.inactiveDays > 0 || s.time.onlyRetweetDays > 0,
+    render: ({ stats }: StoryScreenContext) => <div>
+      <Kicker>Sessiz günler</Kicker>
+      <p className="story-number mt-3"><StoryCounter value={stats.time.inactiveDays + stats.time.onlyRetweetDays} /></p>
+      <Title className="mt-3">gün sessizdin.</Title>
+      <Rows label="Sessiz günlerin ayrıntısı">
+        <Row index={stats.time.inactiveDays} title="gün hiç yazmadın" delay={0} />
+        <Row index={stats.time.onlyRetweetDays} title="gün sadece RT attın" delay={1} />
+        {stats.time.longestBreak.days > 0 && <Row index={stats.time.longestBreak.days} title="gün süren en uzun aran" delay={2} />}
+      </Rows>
+    </div>,
   },
   {
-    id: "hour", theme: "cobalt" as const,
-    isAvailable: (stats: WrappedStats) => stats.time.activeHour !== null,
-    render: ({ stats }: StoryScreenContext) => <div><p className="story-kicker">Saatler</p><StoryTitle className="mt-2">Yazıların günün hangi vaktinde?</StoryTitle><HourDial hours={stats.time.hours} activeHour={stats.time.activeHour!} /><p className="mx-auto max-w-[34ch] text-center text-sm leading-5">{nightCopy(stats.time.nightRatio)}</p></div>,
+    id: "hour", theme: "peach" as const,
+    isAvailable: (s: WrappedStats) => s.time.activeHour !== null,
+    render: ({ stats }: StoryScreenContext) => <div>
+      <Kicker>Saatler</Kicker>
+      <Title className="mt-2">{`En çok ${String(stats.time.activeHour).padStart(2, "0")}:00 civarı yazdın.`}</Title>
+      <HourDial hours={stats.time.hours} activeHour={stats.time.activeHour!} />
+      <p className="mx-auto max-w-[32ch] text-center text-base">{nightCopy(stats.time.nightRatio)} Tweet&apos;lerinin <b>{percent(stats.time.nightRatio)}</b>&apos;i gece 00–05 arası.</p>
+    </div>,
   },
   {
-    id: "month-weekday", theme: "peach" as const,
-    isAvailable: (stats: WrappedStats) => Boolean(stats.time.activeMonth),
-    render: ({ stats }: StoryScreenContext) => <div><p className="story-kicker">Aylar</p><StoryTitle className="mt-3">{`En hareketli ayın ${stats.time.activeMonth ?? "belli"}.`}</StoryTitle><MonthCircles months={stats.time.months} activeMonth={stats.time.activeMonth} /><p className="mt-4 text-sm">{monthCopy(Math.max(0, ...stats.time.months))}</p><p className="mt-4 text-sm">{stats.time.activeWeekday ? weekdayAdverbs[stats.time.activeWeekday] + " daha çok yazdın." : "Her güne ayrı bir şey sığdırdın."}</p></div>,
-  },
-  {
-    id: "love", theme: "fuchsia" as const,
-    isAvailable: (stats: WrappedStats) => stats.totals.likes > 0 || stats.totals.retweetsReceived > 0,
+    id: "months", theme: "blushTop" as const,
+    isAvailable: (s: WrappedStats) => Boolean(s.time.activeMonth),
     render: ({ stats }: StoryScreenContext) => {
-      const headlineValue = stats.totals.likes > 0 ? stats.totals.likes : stats.totals.retweetsReceived;
-      return <div><p className="story-kicker">Etkileşim</p><p className="story-number mt-3"><StoryCounter value={headlineValue} /></p><StoryTitle className="mt-2">{stats.totals.likes > 0 ? "beğeni." : "RT."}</StoryTitle><p className="mt-4 text-base leading-6">{loveCopy(stats.totals.likes)}{stats.totals.averageLikes > 0 && <> Tweet başına ortalama {number(Math.round(stats.totals.averageLikes))} beğeni.</>}</p>{stats.totals.likes > 0 && stats.totals.retweetsReceived > 0 && <p className="mt-3 text-sm">Ayrıca {number(stats.totals.retweetsReceived)} RT aldın.</p>}</div>;
+      const counts = stats.time.months;
+      const top = counts.indexOf(Math.max(...counts));
+      const active = counts.map((v, i) => [v, i]).filter(([v]) => v > 0);
+      const low = active.reduce((a, b) => (b[0] < a[0] ? b : a), active[0] ?? [0, top])[1];
+      return <div className="pt-16">
+        <Kicker>Aylar</Kicker>
+        <Title className="mt-2">{`En hareketli ayın ${monthNames[top]}.`}</Title>
+        <p className="mt-3 text-base" style={{ color: "var(--story-muted)" }}>{number(counts[top])} tweet. En sessiz ayın {monthNames[low]}, {number(counts[low])} tweet.</p>
+        <MonthDots counts={counts} top={top} low={low} />
+      </div>;
     },
   },
   {
-    id: "top-ten", theme: "nightInk" as const, manualAdvance: true,
-    isAvailable: (stats: WrappedStats) => stats.popularity.topTweets.some(({ likes }) => likes > 0),
+    id: "likes", theme: "stone" as const,
+    isAvailable: (s: WrappedStats) => s.totals.likes > 0,
+    render: ({ stats }: StoryScreenContext) => <div>
+      <Kicker>Etkileşim</Kicker>
+      <p className="story-number mt-3"><StoryCounter value={stats.totals.likes} /></p>
+      <Title className="mt-3">beğeni topladın.</Title>
+      <p className="mt-4 text-base" style={{ color: "var(--story-muted)" }}>Tweet başına ortalama {number(Math.round(stats.totals.averageLikes))} beğeni{stats.totals.retweetsReceived > 0 ? `, toplam ${number(stats.totals.retweetsReceived)} RT.` : "."}</p>
+    </div>,
+  },
+  {
+    id: "top-ten", theme: "blush" as const, manualAdvance: true,
+    isAvailable: (s: WrappedStats) => s.popularity.topTweets.some((t) => t.likes > 0),
+    render: ({ stats }: StoryScreenContext) => <div>
+      <Title>En çok sevilenler</Title>
+      <ol className="story-manual-scroll mt-4" aria-label="En çok beğenilen 10 tweet">
+        {stats.popularity.topTweets.slice(0, 10).map((t, i) => {
+          const m = monthOf(t.date);
+          return <Row key={t.id} index={i + 1} delay={i} title={<span className="line-clamp-2 text-[1.05rem] font-medium leading-snug">{excerpt(t.text, 120)}</span>} meta={`${number(t.likes)} beğeni${m !== null ? " · " + monthNames[m] : ""}`} />;
+        })}
+      </ol>
+    </div>,
+  },
+  {
+    id: "topics", theme: "peach" as const,
+    isAvailable: (s: WrappedStats) => s.mood.topics.length >= 2,
+    render: ({ stats }: StoryScreenContext) => <div>
+      <Title>En çok konuştukların</Title>
+      <Rows label="En çok konuştuğun konular">
+        {stats.mood.topics.slice(0, 5).map((t, i) => <Row key={t.key} index={i + 1} delay={i} title={t.label} meta={`${number(t.count)} tweet${t.peakMonth !== null ? " · en çok " + locative(t.peakMonth) : ""}`} />)}
+      </Rows>
+      <p className="mt-4 text-sm" style={{ color: "var(--story-muted)" }}>Konular tweet&apos;lerindeki kelimelerden tahmin edildi.</p>
+    </div>,
+  },
+  {
+    id: "feelings", theme: "stoneLow" as const,
+    isAvailable: (s: WrappedStats) => s.mood.feelings.length >= 2,
     render: ({ stats }: StoryScreenContext) => {
-      const tweets = stats.popularity.topTweets.slice(0, 10);
-      return <div><p className="story-kicker">En çok beğeni alanlar</p><StoryTitle className="mt-2">{`İlk ${tweets.length} tweetin.`}</StoryTitle><p className="mt-2 text-sm">{topTweetsCopy(tweets.length)}</p><TopTweetShowcase tweets={tweets} /></div>;
+      const tones = stats.mood.monthlyTone;
+      const valid = tones.map((v, i) => [v, i] as const).filter(([v]) => v !== null) as Array<readonly [number, number]>;
+      const best = valid.length ? valid.reduce((a, b) => (b[0] > a[0] ? b : a))[1] : null;
+      return <div>
+        <Kicker>Ruh hâlin</Kicker>
+        <Title className="mt-2">{best !== null ? `En neşeli ayın ${monthNames[best]}.` : "Yılın duyguları."}</Title>
+        <ToneLine tones={tones} />
+        <Rows label="Tweet'lerindeki duygular">
+          {stats.mood.feelings.slice(0, 4).map((f, i) => <Row key={f.key} index={i + 1} delay={i} title={f.label} side={`${number(f.count)}`} />)}
+        </Rows>
+      </div>;
     },
   },
   {
-    id: "words", theme: "lavenderPaper" as const,
-    isAvailable: (stats: WrappedStats) => stats.topics.words.length > 0 || stats.topics.emojis.length > 0 || stats.topics.hashtags.reduce((sum, tag) => sum + tag.count, 0) >= 3,
-    render: ({ stats }: StoryScreenContext) => <div><p className="story-kicker">Kelimelerin</p><StoryTitle className="mt-3">Sık kullandıkların.</StoryTitle><WordCloud words={stats.topics.words} />{stats.topics.emojis.length > 0 && <div className="mt-5 flex flex-wrap gap-3 text-2xl" aria-label="En çok kullandığın emojiler">{stats.topics.emojis.map(({ value, count }) => <span key={value} title={number(count) + " kullanım"}>{value}</span>)}</div>}{stats.topics.hashtags.reduce((sum, tag) => sum + tag.count, 0) >= 3 && <p className="mt-4 text-sm font-semibold">{stats.topics.hashtags.slice(0, 5).map(({ value }) => "#" + value).join("  ")}</p>}</div>,
+    id: "funniest", theme: "blushTop" as const,
+    isAvailable: (s: WrappedStats) => Boolean(s.mood.funniest),
+    render: ({ stats }: StoryScreenContext) => <div className="pt-14">
+      <Kicker>{`${number(stats.mood.feelings.find((f) => f.key === "laugh")?.count ?? 0)} tweet'inde güldün`}</Kicker>
+      <Title className="mt-2">En komik hâlin</Title>
+      <Quote tweet={stats.mood.funniest!} label="En çok beğenilen kahkahan" />
+    </div>,
   },
   {
-    id: "laugh", theme: "peach" as const,
-    isAvailable: (stats: WrappedStats) => stats.achievements.laughTweets > 0,
-    render: ({ stats }: StoryScreenContext) => <div><p className="story-kicker">Kahkaha</p><p className="story-number mt-3"><StoryCounter value={stats.achievements.laughTweets} /></p><StoryTitle className="mt-2">tweetinde kahkaha attın.</StoryTitle><p className="mt-4 text-base">{laughCopy(stats.achievements.laughTweets)}</p></div>,
+    id: "dramatic", theme: "stone" as const,
+    isAvailable: (s: WrappedStats) => Boolean(s.mood.dramatic),
+    render: ({ stats }: StoryScreenContext) => <div>
+      <Kicker>Biraz drama</Kicker>
+      <Title className="mt-2">Yılın en dramatik anı</Title>
+      <Quote tweet={stats.mood.dramatic!} label="Dram puanı en yüksek tweet" />
+    </div>,
   },
   {
-    id: "people", theme: "cobalt" as const,
-    isAvailable: (stats: WrappedStats) => stats.social.distinctPeople > 0,
-    render: ({ stats }: StoryScreenContext) => <div><p className="story-kicker">Kişiler</p><StoryTitle className="mt-3">{`${number(stats.social.distinctPeople)} farklı kişiye yanıt verdin.`}</StoryTitle>{stats.social.repliedTo.length > 0 && <><p className="mt-3 text-sm">Yanıtlarının yüzde {Math.round(stats.social.topTenShare * 100)}&apos;i bu 10 kişiye gitti.</p><ol className="mt-4 space-y-0">{stats.social.repliedTo.map(({ username, count }) => <li key={username} className="flex items-center gap-3 border-t border-current/15 py-2"><span className="grid size-8 shrink-0 place-items-center rounded-full border border-current/25 text-xs font-semibold">{username.slice(0, 1).toLocaleUpperCase("tr-TR")}</span><span className="min-w-0 flex-1 truncate text-sm">@{username}</span><span className="text-xs tabular-nums opacity-70">{number(count)} yanıt</span></li>)}</ol></>}</div>,
+    id: "love-season", theme: "blush" as const,
+    isAvailable: (s: WrappedStats) => s.mood.loveMonth !== null,
+    render: ({ stats }: StoryScreenContext) => {
+      const love = stats.mood.topics.find((t) => t.key === "love");
+      return <div>
+        <Kicker>Flört mevsimi</Kicker>
+        <p className="story-number mt-3">{monthNames[stats.mood.loveMonth!]}</p>
+        <Title className="mt-3">aşk ve flört en çok gündemindeydi.</Title>
+        {love && <p className="mt-4 text-base" style={{ color: "var(--story-muted)" }}>Yıl boyunca {number(love.count)} tweet&apos;inde crush, flört ya da sevgili geçti.</p>}
+      </div>;
+    },
   },
   {
-    id: "formats", theme: "nightInk" as const,
-    isAvailable: (stats: WrappedStats) => stats.formats.some(({ count }) => count > 0),
-    render: ({ stats }: StoryScreenContext) => <div><p className="story-kicker">Format</p><StoryTitle className="mt-3">Nasıl paylaştın?</StoryTitle><p className="mt-2 text-sm">{formatsCopy(stats.formats.reduce((sum, format) => sum + format.count, 0))}</p><FormatList formats={stats.formats} /></div>,
+    id: "words", theme: "peach" as const,
+    isAvailable: (s: WrappedStats) => s.topics.words.length >= 3,
+    render: ({ stats }: StoryScreenContext) => <div>
+      <Title>En sık kelimelerin</Title>
+      <Rows label="En sık kullandığın kelimeler">
+        {stats.topics.words.slice(0, 5).map((w, i) => <Row key={w.value} index={i + 1} delay={i} title={w.value} side={number(w.count)} />)}
+      </Rows>
+      {stats.topics.emojis.length > 0 && <p className="mt-5 text-3xl tracking-widest" aria-label="En sık emojilerin">{stats.topics.emojis.slice(0, 5).map((e) => e.value).join(" ")}</p>}
+    </div>,
   },
   {
-    id: "small-wins", theme: "fuchsia" as const,
-    isAvailable: (stats: WrappedStats) => (stats.popularity.mostLiked?.likes ?? 0) > 0 || (stats.popularity.mostRetweeted?.retweets ?? 0) > 0 || stats.achievements.longestFlood > 1 || (stats.achievements.likedTweets ?? 0) > 0,
-    render: ({ stats }: StoryScreenContext) => <div><p className="text-base font-bold">Küçük başarılar</p><StoryTitle className="mt-4">Arşivde kalan rekorlar.</StoryTitle><p className="mt-3 text-base">{winsCopy((stats.popularity.mostLiked?.likes ?? 0) + (stats.popularity.mostRetweeted?.retweets ?? 0) + stats.achievements.longestFlood + (stats.achievements.likedTweets ?? 0))}</p><TweetSnippet tweet={stats.popularity.mostLiked} label="En çok beğenilen" /><TweetSnippet tweet={stats.popularity.mostRetweeted} label="En çok RT alan" />{stats.achievements.longestFlood > 1 && <p className="mt-5 text-lg">En uzun flood&apos;un {number(stats.achievements.longestFlood)} tweet sürdü.</p>}{stats.achievements.likedTweets !== null && stats.achievements.likedTweets > 0 && <p className="mt-5 text-lg">Yaklaşık {number(stats.achievements.likedTweets)} tweet beğendin.<span className="mt-2 block text-sm leading-5 opacity-75">Arşiv beğenme tarihini tutmuyor; tweet&apos;in atıldığı tarihe göre sayıyoruz.</span></p>}</div>,
+    id: "people", theme: "stoneLow" as const, manualAdvance: true,
+    isAvailable: (s: WrappedStats) => s.social.distinctPeople > 0,
+    render: ({ stats }: StoryScreenContext) => <div>
+      <Kicker>{`${number(stats.social.distinctPeople)} farklı kişiye yanıt verdin`}</Kicker>
+      <Title className="mt-2">En çok konuştukların</Title>
+      <ol className="story-manual-scroll mt-4" aria-label="En çok yanıt verdiğin kişiler">
+        {stats.social.repliedTo.map((p, i) => <Row key={p.username} index={i + 1} delay={i} title={"@" + p.username} side={`${number(p.count)} yanıt`} />)}
+      </ol>
+    </div>,
   },
   {
-    id: "style", theme: "lavenderPaper" as const,
-    isAvailable: (stats: WrappedStats) => stats.style.length > 0,
-      render: ({ stats }: StoryScreenContext) => <div><p className="story-kicker">Yazı dilin</p><p className="mt-3 text-sm">{styleCopy(stats.style.length)}</p><div className="mt-4 space-y-2">{stats.style.slice(0, 2).map((line, index) => <p key={index + "-" + line} className="display-type text-[clamp(1.05rem,4.2vw,1.35rem)] font-medium leading-[1.2] tracking-[-0.025em]">{line}</p>)}</div></div>,
-  },
-  {
-    id: "summary", theme: "cobalt" as const,
-    isAvailable: (stats: WrappedStats) => stats.totals.tweets > 0 || stats.totals.likes > 0 || stats.time.activeDays > 0 || stats.social.distinctPeople > 0,
+    id: "summary", theme: "dusk" as const,
+    isAvailable: (s: WrappedStats) => s.totals.tweets > 0,
     render: (context: StoryScreenContext) => <SummarySlide {...context} />,
   },
 ];

@@ -8,9 +8,9 @@ const stats = { totals: { tweets: 0 } } as WrappedStats;
 describe("hikâye yardımcıları", () => {
   it("verisi olmayan ekranları ilerleme listesinden çıkarır", () => {
     const screens = [
-      { id: "always", theme: "cobalt", render: () => null },
+      { id: "always", theme: "stone", render: () => null },
       { id: "has-data", theme: "peach", isAvailable: () => true, render: () => null },
-      { id: "empty", theme: "fuchsia", isAvailable: () => false, render: () => null },
+      { id: "empty", theme: "blush", isAvailable: () => false, render: () => null },
     ] satisfies StoryScreen[];
     expect(getAvailableScreens(screens, stats).map(({ id }) => id)).toEqual(["always", "has-data"]);
   });

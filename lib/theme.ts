@@ -1,40 +1,31 @@
+// Wrapped'26 renk sistemi: açık kâğıt zeminler + gün batımı tonlarında akışkan bantlar.
+export type BandEdge = "wave" | "zigzag" | "hill";
+
+export interface StoryTheme {
+  name: string;
+  background: string;
+  text: string;
+  muted: string;
+  accent: string;
+  band: [string, string, string, string];
+  edge: BandEdge;
+  bandAt: "top" | "bottom";
+}
+
+const ink = "#2B1420";
+const sunset: StoryTheme["band"] = ["#FFB199", "#FF6F91", "#FFD8B0", "#F59BC0"];
+const blushBand: StoryTheme["band"] = ["#F7A1C4", "#FF6F91", "#FFD6E5", "#E0457B"];
+const peachBand: StoryTheme["band"] = ["#FFC3A0", "#FF8A6B", "#FFE6C2", "#FF6F91"];
+const duskBand: StoryTheme["band"] = ["#E8A08F", "#B9567A", "#F6D2BF", "#7E2E55"];
+
 export const themes = {
-  nightInk: {
-    name: "Gece laciverti",
-    background: "#0E1030",
-    text: "#E9E6F5",
-    shape: "#8FCFB4",
-    meshA: "#2A3BD8", meshB: "#E8578A", meshC: "#F4A672",
-  },
-  cobalt: {
-    name: "Mürekkep mavisi",
-    background: "#E9E6F5",
-    text: "#0E1030",
-    shape: "#2A3BD8",
-    meshA: "#2A3BD8", meshB: "#8FCFB4", meshC: "#F4A672",
-  },
-  fuchsia: {
-    name: "Gül",
-    background: "#0E1030",
-    text: "#E9E6F5",
-    shape: "#E8578A",
-    meshA: "#E8578A", meshB: "#2A3BD8", meshC: "#8FCFB4",
-  },
-  peach: {
-    name: "Kayısı",
-    background: "#E9E6F5",
-    text: "#0E1030",
-    shape: "#F4A672",
-    meshA: "#F4A672", meshB: "#2A3BD8", meshC: "#8FCFB4",
-  },
-  lavenderPaper: {
-    name: "Sis",
-    background: "#E9E6F5",
-    text: "#0E1030",
-    shape: "#8FCFB4",
-    meshA: "#8FCFB4", meshB: "#E8578A", meshC: "#2A3BD8",
-  },
-} as const;
+  stone: { name: "Taş", background: "#EEE8DF", text: ink, muted: "#7A6670", accent: "#C93D6E", band: duskBand, edge: "zigzag", bandAt: "top" },
+  blush: { name: "Pudra", background: "#FCE6EE", text: ink, muted: "#8A5A6C", accent: "#D93B73", band: blushBand, edge: "wave", bandAt: "bottom" },
+  peach: { name: "Şeftali", background: "#FDEBDD", text: ink, muted: "#8C6352", accent: "#E0573F", band: peachBand, edge: "hill", bandAt: "top" },
+  stoneLow: { name: "Taş alt", background: "#EEE8DF", text: ink, muted: "#7A6670", accent: "#C93D6E", band: sunset, edge: "wave", bandAt: "bottom" },
+  blushTop: { name: "Pudra üst", background: "#FCE6EE", text: ink, muted: "#8A5A6C", accent: "#D93B73", band: sunset, edge: "zigzag", bandAt: "top" },
+  dusk: { name: "Akşam", background: "#2B1420", text: "#FCEDEF", muted: "#D7AFC0", accent: "#FF8FAE", band: sunset, edge: "hill", bandAt: "bottom" },
+} satisfies Record<string, StoryTheme>;
 
 export type ThemeName = keyof typeof themes;
 

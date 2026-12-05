@@ -7,15 +7,10 @@ describe("story theme palette", () => {
       expect(contrastRatio(theme.background, theme.text), theme.name).toBeGreaterThanOrEqual(4.5);
     }
   });
-  it("uses only the approved six colors", () => {
-    const palette = new Set(["#0E1030", "#2A3BD8", "#E8578A", "#F4A672", "#E9E6F5", "#8FCFB4"]);
+  it("gives every theme a four-color band and a muted tone", () => {
     for (const theme of Object.values(themes)) {
-      expect(palette.has(theme.background)).toBe(true);
-      expect(palette.has(theme.text)).toBe(true);
-      expect(palette.has(theme.shape)).toBe(true);
-      expect(palette.has(theme.meshA)).toBe(true);
-      expect(palette.has(theme.meshB)).toBe(true);
-      expect(palette.has(theme.meshC)).toBe(true);
+      expect(theme.band).toHaveLength(4);
+      expect(contrastRatio(theme.background, theme.muted), theme.name).toBeGreaterThanOrEqual(3);
     }
   });
 });

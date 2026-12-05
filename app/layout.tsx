@@ -1,20 +1,14 @@
 import type { Metadata } from "next";
-import { Instrument_Sans, Instrument_Serif } from "next/font/google";
+import { Bricolage_Grotesque } from "next/font/google";
 import { connection } from "next/server";
 import "./globals.css";
 import { AppStateProvider } from "../components/app-state";
 
-const instrumentSans = Instrument_Sans({
-  variable: "--font-instrument-sans",
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin", "latin-ext"],
+  axes: ["wdth", "opsz"],
   display: "swap",
-});
-
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
-  subsets: ["latin", "latin-ext"],
-  display: "swap",
-  weight: "400",
 });
 
 export const metadata: Metadata = {
@@ -25,7 +19,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   await connection();
   return (
-    <html lang="tr" className={`${instrumentSans.variable} ${instrumentSerif.variable} h-full antialiased`}>
+    <html lang="tr" className={`${bricolage.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <AppStateProvider>{children}</AppStateProvider>
       </body>

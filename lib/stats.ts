@@ -1,3 +1,4 @@
+import { analyzeMood } from "./mood";
 import { snowflakeDate } from "./snowflake";
 import { STOPWORDS, ENGLISH_STOPWORDS } from "./stopwords";
 import { buildStyle } from "./style";
@@ -213,6 +214,7 @@ export function calculateStats(input: ArchiveTweet[], settings: StatsSettings = 
     const date = snowflakeDate(like.tweetId);
     return count + (date && istanbulParts(date)?.year === 2026 ? 1 : 0);
   }, 0) : null;
+  const mood = analyzeMood(nonRetweets.map((tweet) => ({ text: tweet.text, likes: tweet.favoriteCount, month: (istanbulParts(new Date(tweet.createdAt))?.month ?? 1) - 1, isReply: Boolean(tweet.replyToStatusId), id: tweet.id, date: tweet.createdAt })));
   const style = buildStyle({ nonRetweets: nonRetweets.length, replies: otherReplies.length + selfReplies.length, mainTweets: mainTweets.length, averageLikes, nightRatio });
   return {
     totals: { tweets: yearTweets.length, mainTweets: mainTweets.length, replies: otherReplies.length, selfReplies: selfReplies.length, retweets: retweets.length, likes: totalLikes, mainLikes, retweetsReceived: nonRetweets.reduce((sum, tweet) => sum + tweet.retweetCount, 0), averageLikes, averageRetweets },
@@ -224,5 +226,6 @@ export function calculateStats(input: ArchiveTweet[], settings: StatsSettings = 
     achievements: { longestFlood: longestFloodRun(yearTweets, settings.username, settings.accountId), likedTweets, laughTweets },
     views: viewValues.length ? viewValues.reduce((sum, value) => sum + value, 0) : null,
     style,
+    mood,
   };
 }
