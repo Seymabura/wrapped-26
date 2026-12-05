@@ -2,8 +2,8 @@
 /* eslint-disable @next/next/no-img-element -- yerel blob ve veri URL’leri, next/image burada kullanılamaz */
 
 import { motion, useReducedMotion } from "framer-motion";
-import { useMemo, useState } from "react";
-import { X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Volume2, VolumeX, X } from "lucide-react";
 import { StoryCounter } from "./StoryCounter";
 import { StoryWordReveal } from "./StoryWordReveal";
 import { FriendShareButton, ShareCard } from "./ShareCard";
@@ -110,13 +110,42 @@ function useObjectUrl(file: File | undefined) {
   }, [file]);
 }
 
-function MediaView({ file, className, label }: { file: File; className: string; label: string }) {
+// Ses tercihi bütün videolarda ortak: biri sesi kapatırsa sonrakiler de sessiz başlar.
+let soundPreferred = true;
+
+/** Sesli oynamayı dener; tarayıcı izin vermezse sessiz oynatır ve ses düğmesi gösterir. */
+function SoundVideo({ url, className, label }: { url: string; className: string; label: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [muted, setMuted] = useState(!soundPreferred);
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    video.muted = !soundPreferred;
+    video.play().then(() => setMuted(video.muted)).catch(() => {
+      video.muted = true;
+      setMuted(true);
+      void video.play().catch(() => undefined);
+    });
+  }, [url]);
+  const toggle = () => {
+    const video = ref.current;
+    if (!video) return;
+    video.muted = !video.muted;
+    soundPreferred = !video.muted;
+    setMuted(video.muted);
+    void video.play().catch(() => undefined);
+  };
+  return <>
+    <video ref={ref} src={url} className={className} autoPlay loop playsInline muted={muted} aria-label={label} />
+    <button type="button" data-no-capture className="video-sound" onClick={toggle} aria-label={muted ? "Sesi aç" : "Sesi kapat"}>{muted ? <VolumeX size={17} aria-hidden="true" /> : <Volume2 size={17} aria-hidden="true" />}</button>
+  </>;
+}
+
+function MediaView({ file, className, label, sound = false }: { file: File; className: string; label: string; sound?: boolean }) {
   const url = useObjectUrl(file);
   if (!url) return <div className={className + " media-placeholder"} />;
-  return /\.mp4$/i.test(file.name)
-    ? <video src={url} className={className} autoPlay muted loop playsInline aria-label={label} />
-
-    : <img src={url} className={className} alt={label} />;
+  if (!/\.mp4$/i.test(file.name)) return <img src={url} className={className} alt={label} />;
+  return sound ? <SoundVideo url={url} className={className} label={label} /> : <video src={url} className={className} autoPlay muted loop playsInline aria-label={label} />;
 }
 
 const mediaWithFiles = (stats: WrappedStats, extras: StoryExtras) => stats.popularity.mediaTweets.filter((tweet) => extras.media.get(tweet.id)?.length);
@@ -129,7 +158,7 @@ function MediaSlide({ stats, media }: StoryScreenContext) {
     <Kicker>Yılın görseli</Kicker>
     <Title className="mt-2">Bunu çok sevdiler.</Title>
     <motion.figure className="media-hero mt-4" initial={reducedMotion ? false : { opacity: 0, scale: 0.96, rotate: -1.5 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}>
-      <MediaView file={media.get(hero.id)![0]} className="media-hero-img" label="En çok beğenilen görselli tweet'in" />
+      <MediaView file={media.get(hero.id)![0]} className="media-hero-img" label="En çok beğenilen görselli tweet'in" sound />
       <figcaption><span className="media-likes">{number(hero.likes)} beğeni</span>{excerpt(hero.text, 70) && <span className="media-caption">{excerpt(hero.text, 70)}</span>}</figcaption>
     </motion.figure>
     {rest.length > 0 && <div className="media-strip mt-3" aria-label="Diğer sevilen görsellerin">
@@ -167,7 +196,7 @@ function MemeSlide({ mediaSummary }: StoryScreenContext) {
     <Kicker>Seni anlatan meme</Kicker>
     <Title className="mt-2">{`Bu ${noun} çok kullandın.`}</Title>
     <motion.div className="meme-frame mt-4" initial={reducedMotion ? false : { opacity: 0, scale: 0.9, rotate: 2 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 180, damping: 18 }}>
-      <MediaView file={top.file} className="media-hero-img" label="En çok kullandığın görsel" />
+      <MediaView file={top.file} className="media-hero-img" label="En çok kullandığın görsel" sound />
       <span className="meme-count">×{top.tweetIds.length}</span>
     </motion.div>
     <Verdict className="mt-4">{`Tam ${top.tweetIds.length} farklı tweet'te kullandın. Bu artık senin imza meme'in.`}</Verdict>

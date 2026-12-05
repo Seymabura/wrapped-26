@@ -11,7 +11,7 @@ export function proxy(request: NextRequest) {
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
     "media-src 'self' blob:",
-    `connect-src 'self'${isDev ? " ws: http://localhost:*" : ""}`,
+    `connect-src 'self' blob:${isDev ? " ws: http://localhost:*" : ""}`,
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",

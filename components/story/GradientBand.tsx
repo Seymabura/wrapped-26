@@ -33,6 +33,8 @@ export function GradientBand({ theme, height = "30%", className = "" }: { theme:
       WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat",
     }}
   >
+    {/* Ekran görüntüsü alınırken WebGL tuvali yakalanamaz; aynı renklerde düz gradyan yedekte durur. */}
+    <div className="band-fallback absolute inset-0" style={{ background: `linear-gradient(115deg, ${theme.band[0]} 0%, ${theme.band[1]} 38%, ${theme.band[2]} 70%, ${theme.band[3]} 100%)` }} />
     <MeshGradient
       colors={[...theme.band]}
       distortion={0.85}
@@ -40,7 +42,7 @@ export function GradientBand({ theme, height = "30%", className = "" }: { theme:
       grainMixer={0.18}
       grainOverlay={0.22}
       speed={reducedMotion ? 0 : 0.35}
-      style={{ width: "100%", height: "100%" }}
+      style={{ position: "relative", width: "100%", height: "100%" }}
     />
   </div>;
 }
