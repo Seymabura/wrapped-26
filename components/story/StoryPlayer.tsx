@@ -15,9 +15,9 @@ const DEFAULT_DURATION = 9_000;
 
 export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
   const router = useRouter();
-  const { archive, username, stats, clearData, media } = useAppState();
+  const { archive, username, stats, clearData, media, mediaSummary } = useAppState();
   const reducedMotion = useReducedMotion();
-  const availableScreens = useMemo(() => stats ? getAvailableScreens(screens, stats, { media }) : [], [screens, stats, media]);
+  const availableScreens = useMemo(() => stats ? getAvailableScreens(screens, stats, { media, mediaSummary }) : [], [screens, stats, media, mediaSummary]);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
@@ -144,7 +144,7 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
       <div className="relative z-10 flex min-h-0 flex-1 items-center py-8" aria-live="polite" aria-atomic="true">
         <AnimatePresence mode="wait" initial={false}>
           <motion.article key={current.id} className={"story-content w-full" + (current.id === "summary" ? " summary-story-content" : "")} initial={{ opacity: 0, y: reducedMotion ? 0 : 10, scale: 1, filter: reducedMotion ? "blur(0px)" : "blur(8px)" }} animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }} exit={{ opacity: 0, y: reducedMotion ? 0 : -6, scale: 1, filter: reducedMotion ? "blur(0px)" : "blur(6px)" }} transition={{ duration: reducedMotion ? 0.16 : 0.48, ease: "easeOut" }}>
-            {current.render({ stats, archive: archive!, username, index: activeIndex, total: availableScreens.length, onRestart: restart, onExit: exitToHome, onPause: pause, onResume: resume, media })}
+            {current.render({ stats, archive: archive!, username, index: activeIndex, total: availableScreens.length, onRestart: restart, onExit: exitToHome, onPause: pause, onResume: resume, media, mediaSummary })}
           </motion.article>
         </AnimatePresence>
       </div>

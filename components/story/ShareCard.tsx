@@ -109,3 +109,51 @@ export function ShareCard({ stats, username }: { stats: WrappedStats; username: 
     <p className="mt-3 min-h-5 text-sm" role="status" aria-live="polite">{busy ? "Kart hazırlanıyor…" : message}</p>
   </section>;
 }
+
+type Friend = NonNullable<WrappedStats["social"]["friend"]>;
+const cleanReply = (text: string) => text.replace(/^(?:@\w+\s*)+/, "").replace(/https?:\/\/\S+/g, "").trim();
+
+const FriendPoster = forwardRef<HTMLElement, { friend: Friend; username: string }>(function FriendPoster({ friend, username }, ref) {
+  const since = new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long" }).format(new Date(friend.firstDate));
+  return <div className="share-card-offscreen" aria-hidden="true">
+    <article ref={ref} className="share-poster share-poster--portrait friend-poster">
+      <div className="share-poster-band" aria-hidden="true" />
+      <div className="share-poster-content share-poster-content--wrapped">
+        <header className="share-poster-header"><span className="display-type share-poster-brand">Wrapped&apos;26</span><span className="share-poster-user">arkadaş kartı</span></header>
+        <div>
+          <p className="friend-poster-pair">@{username.replace(/^@/, "")} <span>×</span> @{friend.username}</p>
+          <p className="friend-poster-number">{number(friend.count)}</p>
+          <p className="friend-poster-label">yanıt · ilki {since}</p>
+        </div>
+        <div className="friend-poster-quotes">{friend.tweets.map((tweet) => <blockquote key={tweet.id}>“{cleanReply(tweet.text).slice(0, 120)}”</blockquote>)}</div>
+        <footer className="share-poster-footer"><span>wrapped-26.vercel.app</span><strong>2026</strong></footer>
+      </div>
+    </article>
+  </div>;
+});
+
+export function FriendShareButton({ friend, username, onBusy }: { friend: Friend; username: string; onBusy?: (busy: boolean) => void }) {
+  const ref = useRef<HTMLElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const save = async () => {
+    if (!ref.current) return;
+    setBusy(true); onBusy?.(true);
+    try {
+      await document.fonts.ready;
+      const { toPng } = await import("html-to-image");
+      const dataUrl = await toPng(ref.current, { width: 540, height: 960, pixelRatio: 2 });
+      const file = dataUrlToPngFile(dataUrl, `wrapped-26-${friend.username}.png`);
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url; link.download = file.name;
+      document.body.appendChild(link); link.click(); link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+      setDone(true);
+    } finally { setBusy(false); onBusy?.(false); }
+  };
+  return <>
+    <FriendPoster ref={ref} friend={friend} username={username} />
+    <button type="button" onClick={save} disabled={busy} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--story-text)] px-5 text-sm font-semibold text-[var(--story-background)] disabled:opacity-60"><Download size={16} aria-hidden="true" /> {busy ? "Hazırlanıyor…" : done ? "İndirildi, tekrar indir" : "Kartı indir"}</button>
+  </>;
+}

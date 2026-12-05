@@ -1,9 +1,9 @@
 // Ekranların altındaki kısa "hüküm" cümleleri. Onedio testlerinin samimi, doğrudan "sen" diye konuşan tonunda;
 // ama her biri bir sayıya bağlı. Aynı veri her zaman aynı cümleyi verir (rastgele değil).
+import { pctAcc } from "./tr";
 import type { WrappedStats } from "./types";
 
 const pick = (items: string[], seed: number) => items[Math.abs(Math.floor(seed)) % items.length];
-const pct = (value: number) => "%" + Math.round(value * 100);
 
 export function volumeVerdict(tweets: number): string {
   if (tweets >= 4_000) return pick(["Sen resmen Twitter'da yaşıyorsun. Kira ödemen lazım.", "Bu kadar tweet'le sana mavi tik değil, tapu verilmeli.", "Parmakların klavyeye değil, Twitter'a ayarlı."], tweets);
@@ -79,7 +79,7 @@ export function peopleVerdict(share: number, top: string | undefined): string {
 }
 
 export function likedVerdict(liked: NonNullable<WrappedStats["liked"]>): string {
-  if (liked.laughShare >= 0.1) return `Beğendiklerinin ${pct(liked.laughShare)}'i kahkaha. Komik tweet görünce kalbi basmadan geçemiyorsun.`;
+  if (liked.laughShare >= 0.1) return `Beğendiklerinin ${pctAcc(liked.laughShare)} kahkaha. Komik tweet görünce kalbi basmadan geçemiyorsun.`;
   if (liked.count >= 5_000) return "Kalp tuşu senden yoruldu. Beğeni konusunda cömertsin.";
   return "Beğenilerin seçici. Her tweet'e kalp atmazsın.";
 }

@@ -1,5 +1,6 @@
-import { buildInsights, isLaugh, topicsOf } from "./insights";
+import { buildInsights, cleanText, fold, isLaugh, isLaughToken, topicsOf } from "./insights";
 import { TOPIC_DEFS } from "./lexicon";
+import { buildKarne, pickPersona } from "./persona";
 import { snowflakeDate } from "./snowflake";
 import { STOPWORDS, ENGLISH_STOPWORDS } from "./stopwords";
 import { buildStyle } from "./style";
@@ -174,7 +175,7 @@ export function calculateStats(input: ArchiveTweet[], settings: StatsSettings = 
   const mediaTypeOf = (tweet: ArchiveTweet): RankedTweet["mediaType"] => tweet.mediaTypes.includes("video") ? "video" : tweet.mediaTypes.includes("animated_gif") ? "gif" : tweet.mediaTypes.includes("photo") ? "photo" : undefined;
   const rankedTweets: RankedTweet[] = nonRetweets.map((tweet) => ({ id: tweet.id, text: tweet.text, likes: tweet.favoriteCount, retweets: tweet.retweetCount, date: tweet.createdAt, url: `https://x.com/i/status/${tweet.id}`, mediaType: mediaTypeOf(tweet) }));
   const mainIds = new Set(mainTweets.map((tweet) => tweet.id));
-  const mediaTweets = rankedTweets.filter((tweet) => tweet.mediaType).sort((a, b) => b.likes - a.likes).slice(0, 12);
+  const mediaTweets = rankedTweets.filter((tweet) => tweet.mediaType).sort((a, b) => b.likes - a.likes).slice(0, 24);
   const firstTweet = rankedTweets.filter((tweet) => mainIds.has(tweet.id) && tweet.text.replace(/https?:\/\/\S+/g, "").trim().length >= 8)
     .sort((a, b) => (parseDate(a.date)?.getTime() ?? 0) - (parseDate(b.date)?.getTime() ?? 0))[0] ?? null;
   const topTweets = [...rankedTweets].sort((a, b) => b.likes - a.likes).slice(0, 10);
@@ -212,6 +213,13 @@ export function calculateStats(input: ArchiveTweet[], settings: StatsSettings = 
   const repliesToOthers = rankedPeople.reduce((sum, person) => sum + person.count, 0);
   const namedPeople = rankedPeople.filter((person): person is { name: string; count: number } => Boolean(person.name));
   const repliedTo = namedPeople.slice(0, 10).map((person) => ({ username: person.name, count: person.count }));
+  // Arkadaş kartı: en çok yanıt verdiğin kişiye yazdıkların.
+  const friendEntry = [...people.entries()].filter(([, person]) => person.name).sort((a, b) => b[1].count - a[1].count)[0];
+  const friendReplies = friendEntry ? otherReplies.filter((tweet) => (tweet.replyToUserId ?? tweet.replyToScreenName?.toLocaleLowerCase("tr-TR")) === friendEntry[0]) : [];
+  const friendTweets = friendReplies.map((tweet) => ({ id: tweet.id, text: tweet.text, likes: tweet.favoriteCount, retweets: tweet.retweetCount, date: tweet.createdAt, url: `https://x.com/i/status/${tweet.id}` }))
+    // Kartta anlamlı cümleler olsun: en az 3 gerçek kelime, sadece kahkaha değil, gündem değil.
+    .filter((tweet) => cleanText(tweet.text).split(/\s+/).filter((word) => /\p{L}{2,}/u.test(word) && !isLaughToken(fold(word))).length >= 3 && !topicsOf(tweet.text).topics.includes("politics"));
+  const firstFriendDate = friendReplies.map((tweet) => tweet.createdAt).sort((a, b) => (parseDate(a)?.getTime() ?? 0) - (parseDate(b)?.getTime() ?? 0))[0];
   const topTenShare = repliesToOthers ? repliedTo.reduce((sum, person) => sum + person.count, 0) / repliesToOthers : 0;
 
   const formatsCounts = { text: 0, photo: 0, video: 0, gif: 0, quote: 0 };
@@ -240,6 +248,14 @@ export function calculateStats(input: ArchiveTweet[], settings: StatsSettings = 
     const topics = TOPIC_DEFS.filter((def) => def.key !== "politics").map((def) => ({ key: def.key, label: def.label, count: counts.get(def.key) ?? 0 })).filter((topic) => topic.count > 0).sort((a, b) => b.count - a.count).slice(0, 3);
     liked = { count: yearLikes.length, topics, repliesToYou, laughShare: laughs / yearLikes.length };
   }
+  // Sana gelen ment'ler: arşivde toplam sayı yok; sadece beğendiklerin bilinir. Onlardan kaçına yanıt yazdığına bakılır.
+  let mentions: WrappedStats["mentions"] = null;
+  const handleForMentions = settings.username?.replace(/^@/, "").toLocaleLowerCase("tr-TR");
+  if (yearLikes && handleForMentions) {
+    const likedMentionIds = new Set(yearLikes.filter((like) => (like.text ?? "").toLocaleLowerCase("tr-TR").startsWith("@" + handleForMentions)).map((like) => like.tweetId));
+    const answeredIds = new Set(otherReplies.filter((tweet) => tweet.replyToStatusId && likedMentionIds.has(tweet.replyToStatusId)).map((tweet) => tweet.replyToStatusId));
+    if (likedMentionIds.size >= 10) mentions = { liked: likedMentionIds.size, answered: answeredIds.size };
+  }
   const longestFlood = longestFloodRun(yearTweets, settings.username, settings.accountId);
   const topDayPart = timedTweetCount ? [...dayParts].sort((a, b) => b.count - a.count)[0] : null;
   const insights = buildInsights(nonRetweets.map((tweet) => ({ text: tweet.text, isReply: Boolean(tweet.replyToStatusId), hasMedia: tweet.mediaTypes.length > 0 })), {
@@ -247,13 +263,19 @@ export function calculateStats(input: ArchiveTweet[], settings: StatsSettings = 
     activeDays: activeDays.size, elapsedDays, longestStreak: longestStreak.days, longestFlood, topDayPart,
   });
   const style = buildStyle({ nonRetweets: nonRetweets.length, replies: otherReplies.length + selfReplies.length, mainTweets: mainTweets.length, averageLikes, nightRatio });
+  const personaInput = { features: insights.features, tweets: yearTweets.length, mainTweets: mainTweets.length, replies: otherReplies.length + selfReplies.length, averageLikes, likesGiven: likedTweets, likedMentions: null, answeredMentions: null, username: settings.username };
+  const persona = pickPersona(personaInput);
+  const karne = buildKarne({ ...personaInput, longestStreak: longestStreak.days });
   return {
     totals: { tweets: yearTweets.length, mainTweets: mainTweets.length, replies: otherReplies.length, selfReplies: selfReplies.length, retweets: retweets.length, likes: totalLikes, mainLikes, retweetsReceived: nonRetweets.reduce((sum, tweet) => sum + tweet.retweetCount, 0), averageLikes, averageRetweets },
     time: { activeDays: activeDays.size, elapsedDays, onlyRetweetDays, inactiveDays, longestStreak, longestBreak, activeMonth: monthCounts.some(Boolean) ? MONTHS[monthTop] : null, activeWeekday: rank(weekdayCounts, 1)[0]?.value ?? null, activeHour: activeCount ? hourTop : null, hours, dayParts, months: monthCounts, nightRatio },
     popularity: { topTweets, mostLiked: topTweets[0] ?? null, mostRetweeted: [...rankedTweets].sort((a, b) => b.retweets - a.retweets)[0] ?? null, mediaTweets, firstTweet },
     liked,
     topics: { words, hashtags: rank(hashtags, 10), emojis: countEmojis(nonRetweets.map((tweet) => tweet.text)) },
-    social: { distinctPeople: people.size, topTenShare, repliedTo },
+    social: { distinctPeople: people.size, topTenShare, repliedTo, friend: friendEntry && firstFriendDate ? { username: friendEntry[1].name!, count: friendEntry[1].count, share: repliesToOthers ? friendEntry[1].count / repliesToOthers : 0, firstDate: firstFriendDate, tweets: [...friendTweets].sort((a, b) => b.likes - a.likes).slice(0, 2) } : null },
+    mentions,
+    persona,
+    karne,
     formats: formatRows,
     achievements: { longestFlood, likedTweets },
     views: viewValues.length ? viewValues.reduce((sum, value) => sum + value, 0) : null,

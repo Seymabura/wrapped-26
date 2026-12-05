@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { summarizeMedia, type MediaSummary } from "../lib/media";
 import { calculateStats } from "../lib/stats";
 import type { ArchiveData, WrappedStats } from "../lib/types";
 
@@ -14,6 +15,7 @@ interface AppStateValue {
   /** Tweet kimliği → arşivdeki tweets_media dosyaları. Sadece bellekte tutulur. */
   media: Map<string, File[]>;
   addMedia: (files: File[]) => number;
+  mediaSummary: MediaSummary | null;
 }
 
 /** X arşivindeki tweets_media dosya adı: <tweetId>-<anahtar>.<uzantı> */
@@ -26,6 +28,14 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [username, updateUsername] = useState("");
   const [stats, updateStats] = useState<WrappedStats | null>(null);
   const [media, updateMedia] = useState<Map<string, File[]>>(() => new Map());
+
+  const [mediaSummary, updateMediaSummary] = useState<MediaSummary | null>(null);
+  useEffect(() => {
+    if (!media.size) return;
+    let cancelled = false;
+    summarizeMedia(media).then((summary) => { if (!cancelled) updateMediaSummary(summary); }).catch(() => { if (!cancelled) updateMediaSummary(null); });
+    return () => { cancelled = true; };
+  }, [media]);
 
   const addMedia = useCallback((files: File[]) => {
     const next = new Map<string, File[]>();
@@ -58,9 +68,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     updateUsername("");
     updateStats(null);
     updateMedia(new Map());
+    updateMediaSummary(null);
   }, []);
 
-  const value = useMemo(() => ({ archive, username, stats, setArchive, setUsername, clearData, media, addMedia }), [archive, username, stats, setArchive, setUsername, clearData, media, addMedia]);
+  const value = useMemo(() => ({ archive, username, stats, setArchive, setUsername, clearData, media, addMedia, mediaSummary }), [archive, username, stats, setArchive, setUsername, clearData, media, addMedia, mediaSummary]);
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>;
 }
 

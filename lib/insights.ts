@@ -1,5 +1,6 @@
 // Wrapped'26 yorum motoru. Tamamen tarayıcıda, kural tabanlı ve açıklanabilir çalışır.
 // Hiçbir metin dışarı gönderilmez; her yorumun arkasında sayılabilir bir kanıt vardır.
+import { pctAcc, pctLoc } from "./tr";
 import {
   ADDRESS_TERMS, LOVE_CATEGORIES, NEGATIVE_CONTEXT, NEGATORS, POSITIVE_CONTEXT, POSITIVE_PHRASES, POSITIVE_REDEEMERS,
   TONE_NEGATIVE, TONE_POSITIVE, TOPIC_DEFS, type Term,
@@ -164,10 +165,13 @@ export interface InsightFeatures {
   analyzed: number; replyRatio: number; replyMultiple: number; nightRatio: number; laughRatio: number; positiveShare: number; toned: number;
   averageLength: number; questionRatio: number; topTopic: string | null; topTopicShare: number; activeRatio: number; longestStreak: number;
   distinctPeople: number; topTenShare: number; longestFlood: number; mediaRatio: number; loveShare: number; commentShare: number;
+  personalShare: number; techShare: number; genderShare: number;
 }
 export interface Insights { analyzed: number; topics: TopicInsight[]; loves: LoveInsight[]; features: InsightFeatures; scores: WordScore[]; word: WordInsight | null; sentence: string | null }
 
 const REPLY_WEIGHT = 0.5;
+/** Kişisel hayattan paylaşım işaretleri (oversharing için). */
+const PERSONAL = /\b(?:ben|benim|bana|beni|annem|babam|kardesim|sevgilim|bugun|su an|simdi|evde|uyandim|aglad|hayatim)\b/;
 const number = (value: number) => Math.round(value).toLocaleString("tr-TR");
 const pct = (value: number) => "%" + Math.round(value * 100);
 
@@ -204,44 +208,44 @@ export const WORDS: WordDef[] = [
     evidence: (f, c) => [`${number(c.replies)} yanıt`, `${number(f.distinctPeople)} farklı kişi`, `yanıtlar tweet'lerin ${f.replyMultiple.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} katı`] },
   { key: "night", word: "Gece kuşu", verb: "geç saatlere kadar yazarak",
     score: (f) => level(f.nightRatio, 0.2, 0.35),
-    templates: ["Herkes uyurken sen Twitter'daydın. Tweet'lerinin {gece}'i gece 00–05 arası.", "Gecenin bir yarısı en çok sen vardın. {gece}'i gece yazılmış.", "Bu yıl saat geç oldukça açıldın. Tweet'lerinin {gece}'i gece."],
-    evidence: (f) => [`${pct(f.nightRatio)}'i gece 00–05`, `${number(f.longestStreak)} günlük seri`, `${pct(f.activeRatio)} aktif gün`] },
+    templates: ["Herkes uyurken sen Twitter'daydın. Tweet'lerinin {gece:acc} gece 00–05 arası.", "Gecenin bir yarısı en çok sen vardın. {gece:acc} gece yazılmış.", "Bu yıl saat geç oldukça açıldın. Tweet'lerinin {gece:acc} gece."],
+    evidence: (f) => [`${pctAcc(f.nightRatio)} gece 00–05`, `${number(f.longestStreak)} günlük seri`, `${pct(f.activeRatio)} aktif gün`] },
   { key: "funny", word: "Esprili", verb: "gülerek",
     score: (f) => level(f.laughRatio, 0.06, 0.15),
-    templates: ["Sen ortamın neşesisin. Tweet'lerinin {gulme}'inde kahkaha var.", "Klavyeye rastgele basmak senin dilinde kahkaha demek. {gulme}'inde gülmüşsün.", "Bu yıl gülmeyi eksik etmedin. Tweet'lerinin {gulme}'i kahkaha."],
-    evidence: (f) => [`${pct(f.laughRatio)}'inde kahkaha`, `${pct(f.positiveShare)} olumlu ton`, `${number(f.analyzed)} tweet ve yanıt`] },
+    templates: ["Sen ortamın neşesisin. Tweet'lerinin {gulme:loc} kahkaha var.", "Klavyeye rastgele basmak senin dilinde kahkaha demek. {gulme:loc} gülmüşsün.", "Bu yıl gülmeyi eksik etmedin. Tweet'lerinin {gulme:acc} kahkaha."],
+    evidence: (f) => [`${pctLoc(f.laughRatio)} kahkaha`, `${pct(f.positiveShare)} olumlu ton`, `${number(f.analyzed)} tweet ve yanıt`] },
   { key: "curious", word: "Meraklı", verb: "soru sorarak",
     score: (f) => level(f.questionRatio, 0.12, 0.25),
-    templates: ["Sen her şeyi merak edenlerdensin. Tweet'lerinin {soru}'i bir soru.", "Merak ettiğini sormaktan çekinmedin. {soru}'i soru cümlesi.", "Cevaptan çok soru biriktirdin. Tweet'lerinin {soru}'i soru."],
-    evidence: (f) => [`${pct(f.questionRatio)}'i soru`, `${number(f.distinctPeople)} farklı kişi`, `${number(f.analyzed)} tweet ve yanıt`] },
+    templates: ["Sen her şeyi merak edenlerdensin. Tweet'lerinin {soru:acc} bir soru.", "Merak ettiğini sormaktan çekinmedin. {soru:acc} soru cümlesi.", "Cevaptan çok soru biriktirdin. Tweet'lerinin {soru:acc} soru."],
+    evidence: (f) => [`${pctAcc(f.questionRatio)} soru`, `${number(f.distinctPeople)} farklı kişi`, `${number(f.analyzed)} tweet ve yanıt`] },
   { key: "loyal", word: "Sadık", verb: "hep aynı insanlarla konuşarak",
     score: (f) => level(f.topTenShare, 0.4, 0.6),
-    templates: ["Yanıtlarının {ilkon}'i aynı 10 kişiye gitti. Ekibin belli.", "Bu yıl çevren sabitti. Yanıtlarının {ilkon}'i aynı 10 kişiye.", "Kalabalık değil, kendi insanların. Yanıtlarının {ilkon}'i ilk 10 kişiye."],
-    evidence: (f) => [`yanıtların ${pct(f.topTenShare)}'i ilk 10 kişiye`, `${number(f.distinctPeople)} farklı kişi`, `${pct(f.replyRatio)}'i yanıt`] },
+    templates: ["Yanıtlarının {ilkon:acc} aynı 10 kişiye gitti. Ekibin belli.", "Bu yıl çevren sabitti. Yanıtlarının {ilkon:acc} aynı 10 kişiye.", "Kalabalık değil, kendi insanların. Yanıtlarının {ilkon:acc} ilk 10 kişiye."],
+    evidence: (f) => [`yanıtların ${pctAcc(f.topTenShare)} ilk 10 kişiye`, `${number(f.distinctPeople)} farklı kişi`, `${pctAcc(f.replyRatio)} yanıt`] },
   { key: "steady", word: "İstikrarlı", verb: "neredeyse her gün yazarak",
     score: (f) => level(f.activeRatio, 0.85, 0.97),
-    templates: ["Sen bu işi disiplinle yapıyorsun. {seri} gün hiç ara vermedin.", "Takvimde boş gün az. En uzun serin {seri} gün.", "Ara vermeyi pek sevmedin. Günlerin {aktif}'ında yazdın."],
-    evidence: (f) => [`günlerin ${pct(f.activeRatio)}'ında yazdın`, `${number(f.longestStreak)} günlük seri`, `${number(f.analyzed)} tweet ve yanıt`] },
+    templates: ["Sen bu işi disiplinle yapıyorsun. {seri} gün hiç ara vermedin.", "Takvimde boş gün az. En uzun serin {seri} gün.", "Ara vermeyi pek sevmedin. Günlerin {aktif:loc} yazdın."],
+    evidence: (f) => [`günlerin ${pctLoc(f.activeRatio)} yazdın`, `${number(f.longestStreak)} günlük seri`, `${number(f.analyzed)} tweet ve yanıt`] },
   { key: "critic", word: "Yorumcu", verb: "her şeye yorum yaparak",
     score: (f) => level(f.commentShare, 0.15, 0.3),
     templates: ["Dizilere, gündeme, olan bitene söyleyecek sözün hep vardı.", "İzlediğin ve gördüğün her şeye bir yorum ekledin.", "Bu yıl her gündemin altında bir yorumun var."],
-    evidence: (f) => [`tweet'lerinin ${pct(f.commentShare)}'i dizi, film ve gündem`, `${number(f.analyzed)} tweet ve yanıt`, `${pct(f.replyRatio)}'i yanıt`] },
+    evidence: (f) => [`tweet'lerinin ${pctAcc(f.commentShare)} dizi, film ve gündem`, `${number(f.analyzed)} tweet ve yanıt`, `${pctAcc(f.replyRatio)} yanıt`] },
   { key: "romantic", word: "Romantik", verb: "aşka inanarak",
     score: (f) => f.positiveShare >= 0.5 ? level(f.loveShare, 0.04, 0.1) : 0,
-    templates: ["Sen hayat enerjini aşktan alıyorsun. Bu yıl da gündeminden hiç düşmedi.", "Bu yıl aşka dair söyleyecek çok şeyin vardı.", "Tweet'lerinin {ask}'i aşk ve flört üzerine."],
-    evidence: (f) => [`${pct(f.loveShare)}'i aşk ve flört`, `${pct(f.positiveShare)} olumlu ton`, `${number(f.analyzed)} tweet ve yanıt`] },
+    templates: ["Sen hayat enerjini aşktan alıyorsun. Bu yıl da gündeminden hiç düşmedi.", "Bu yıl aşka dair söyleyecek çok şeyin vardı.", "Tweet'lerinin {ask:acc} aşk ve flört üzerine."],
+    evidence: (f) => [`${pctAcc(f.loveShare)} aşk ve flört`, `${pct(f.positiveShare)} olumlu ton`, `${number(f.analyzed)} tweet ve yanıt`] },
   { key: "storyteller", word: "Hikâyeci", verb: "uzun uzun anlatarak",
     score: (f) => Math.max(level(f.averageLength, 90, 140), level(f.longestFlood, 5, 12)),
     templates: ["Kısa kesmedin. Ortalama tweet'in {uzunluk} karakter.", "Anlatacak hikâyen hep vardı. En uzun flood'un {flood} tweet.", "Bu yıl uzun uzun anlattın."],
     evidence: (f) => [`ortalama ${number(f.averageLength)} karakter`, `en uzun flood ${number(f.longestFlood)} tweet`, `${number(f.analyzed)} tweet ve yanıt`] },
   { key: "visual", word: "Görsel", verb: "fotoğraf paylaşarak",
     score: (f) => level(f.mediaRatio, 0.25, 0.45),
-    templates: ["Anlatmak yerine gösterdin. Tweet'lerinin {medya}'inde görsel var.", "Bu yıl çok fotoğraf ve video paylaştın.", "Senin dilin görseldi. {medya}'inde görsel var."],
-    evidence: (f) => [`${pct(f.mediaRatio)}'inde görsel`, `${number(f.analyzed)} tweet ve yanıt`, `${pct(f.positiveShare)} olumlu ton`] },
+    templates: ["Anlatmak yerine gösterdin. Tweet'lerinin {medya:loc} görsel var.", "Bu yıl çok fotoğraf ve video paylaştın.", "Senin dilin görseldi. {medya:loc} görsel var."],
+    evidence: (f) => [`${pctLoc(f.mediaRatio)} görsel`, `${number(f.analyzed)} tweet ve yanıt`, `${pct(f.positiveShare)} olumlu ton`] },
   { key: "cheerful", word: "Neşeli", verb: "iyi şeylerden bahsederek",
     score: (f) => f.toned >= 50 ? level(f.positiveShare, 0.75, 0.92) : 0,
-    templates: ["Tonu belli tweet'lerinin {olumlu}'i olumlu. Bu yıl iyi şeyleri gördün.", "Şikâyetten çok sevinç vardı. {olumlu}'i olumlu.", "Bu yıl tweet'lerinin havası iyiydi."],
-    evidence: (f) => [`${pct(f.positiveShare)} olumlu ton`, `${pct(f.laughRatio)}'inde kahkaha`, `${number(f.analyzed)} tweet ve yanıt`] },
+    templates: ["Tonu belli tweet'lerinin {olumlu:acc} olumlu. Bu yıl iyi şeyleri gördün.", "Şikâyetten çok sevinç vardı. {olumlu:acc} olumlu.", "Bu yıl tweet'lerinin havası iyiydi."],
+    evidence: (f) => [`${pct(f.positiveShare)} olumlu ton`, `${pctLoc(f.laughRatio)} kahkaha`, `${number(f.analyzed)} tweet ve yanıt`] },
 ];
 
 function fill(template: string, f: InsightFeatures): string {
@@ -250,7 +254,8 @@ function fill(template: string, f: InsightFeatures): string {
     soru: pct(f.questionRatio), ilkon: pct(f.topTenShare), seri: number(f.longestStreak), aktif: pct(f.activeRatio), ask: pct(f.loveShare),
     uzunluk: number(f.averageLength), flood: number(f.longestFlood), medya: pct(f.mediaRatio), olumlu: pct(f.positiveShare),
   };
-  return template.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? "");
+  const ratios: Record<string, number> = { gece: f.nightRatio, gulme: f.laughRatio, soru: f.questionRatio, ilkon: f.topTenShare, aktif: f.activeRatio, ask: f.loveShare, medya: f.mediaRatio, olumlu: f.positiveShare };
+  return template.replace(/\{(\w+)(?::(acc|loc))?\}/g, (_, key: string, form?: string) => form ? (form === "loc" ? pctLoc(ratios[key]) : pctAcc(ratios[key])) : values[key] ?? "");
 }
 
 export function buildInsights(input: InsightTweet[], context: InsightContext): Insights {
@@ -260,7 +265,7 @@ export function buildInsights(input: InsightTweet[], context: InsightContext): I
   // Konular ve alt kırılımlar
   const topicAgg = new Map<string, { count: number; weight: number; terms: Map<string, number>; entities: Map<string, number> }>();
   const loveAgg = new Map<string, { category: string; item: string; score: number; tweets: number; positive: number }>();
-  let laughs = 0, pos = 0, neg = 0, questions = 0, lengthSum = 0, mainCount = 0, media = 0;
+  let laughs = 0, pos = 0, neg = 0, questions = 0, lengthSum = 0, mainCount = 0, media = 0, personal = 0;
 
   for (const t of tweets) {
     const weight = t.isReply ? REPLY_WEIGHT : 1;
@@ -285,7 +290,7 @@ export function buildInsights(input: InsightTweet[], context: InsightContext): I
     const tone = toneOf(t.text);
     if (tone === "positive") pos++; else if (tone === "negative") neg++;
     if (isQuestion(t.text)) questions++;
-    if (!t.isReply) { mainCount++; lengthSum += Array.from(squeeze(t.clean)).length; if (t.hasMedia) media++; }
+    if (!t.isReply) { mainCount++; lengthSum += Array.from(squeeze(t.clean)).length; if (t.hasMedia) media++; if (PERSONAL.test(normalize(t.text))) personal++; }
   }
 
   const topics: TopicInsight[] = TOPIC_DEFS.flatMap((def) => {
@@ -331,6 +336,9 @@ export function buildInsights(input: InsightTweet[], context: InsightContext): I
     mediaRatio: mainCount ? media / mainCount : 0,
     loveShare: share("love"),
     commentShare: share("screen") + share("politics"),
+    personalShare: mainCount ? personal / mainCount : 0,
+    techShare: share("tech"),
+    genderShare: share("gender"),
   };
 
   const scores = WORDS.map((def) => ({ key: def.key, word: def.word, score: Math.round(def.score(features) * 1000) / 1000 })).sort((a, b) => b.score - a.score);

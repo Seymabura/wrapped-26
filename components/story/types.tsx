@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { ThemeName } from "../../lib/theme";
 import type { ArchiveData, WrappedStats } from "../../lib/types";
+import type { MediaSummary } from "../../lib/media";
 
 export interface StoryScreenContext {
   stats: WrappedStats;
@@ -13,9 +14,10 @@ export interface StoryScreenContext {
   onPause: () => void;
   onResume: () => void;
   media: Map<string, File[]>;
+  mediaSummary: MediaSummary | null;
 }
 
-export interface StoryExtras { media: Map<string, File[]> }
+export interface StoryExtras { media: Map<string, File[]>; mediaSummary?: MediaSummary | null }
 
 export interface StoryScreen {
   id: string;

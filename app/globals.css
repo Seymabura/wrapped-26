@@ -191,3 +191,27 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .word-cloud { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: .2rem .85rem; line-height: 1.05; text-align: center; }
 .word-cloud li { letter-spacing: -.035em; font-variation-settings: "wdth" 85; }
 .word-cloud sup { margin-left: .12em; color: var(--story-muted); font-size: .6875rem; font-weight: 600; letter-spacing: 0; vertical-align: super; font-variant-numeric: tabular-nums; }
+
+/* v7: arkadaş kartı, karne, tip, meme */
+.share-card-offscreen { position: fixed; left: -10000px; top: 0; pointer-events: none; }
+.friend-poster-pair { font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
+.friend-poster-pair span { color: #FF8FAE; }
+.friend-poster-number { margin-top: 18px; font-family: var(--font-body); font-size: 150px; font-weight: 700; line-height: .85; letter-spacing: -.06em; font-variation-settings: "wdth" 75; }
+.friend-poster-label { margin-top: 10px; color: #D7AFC0; font-size: 22px; }
+.friend-poster-quotes { display: flex; flex-direction: column; gap: 14px; }
+.friend-poster-quotes blockquote { border-radius: 18px; background: rgb(252 230 238 / .09); padding: 18px 20px; font-size: 21px; font-weight: 600; line-height: 1.3; }
+.friend-quote { border-left: 2px solid var(--story-accent); padding: .1rem 0 .1rem .7rem; font-size: .95rem; font-weight: 600; line-height: 1.3; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.karne { border: 1.5px solid color-mix(in srgb, currentColor 70%, transparent); border-radius: 14px; overflow: hidden; }
+.karne-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .75rem; border-bottom: 1px solid color-mix(in srgb, currentColor 16%, transparent); padding: .38rem .85rem; }
+.karne-row:last-child { border-bottom: 0; }
+.karne-subject { font-size: .95rem; font-weight: 650; line-height: 1.15; }
+.karne-detail { color: var(--story-muted); font-size: .75rem; line-height: 1.2; }
+.karne-grade { min-width: 2.6rem; text-align: right; font-family: var(--font-body); font-size: 1.45rem; font-weight: 700; letter-spacing: -.04em; font-variation-settings: "wdth" 80; }
+.karne-gpa { display: flex; align-items: baseline; justify-content: space-between; background: color-mix(in srgb, var(--story-accent) 12%, transparent); padding: .6rem .85rem; font-weight: 700; }
+.persona-name { font-family: var(--font-body); font-size: clamp(2.6rem, 13vw, 4.6rem); font-weight: 700; line-height: .9; letter-spacing: -.045em; font-variation-settings: "wdth" 75; color: var(--story-accent); text-wrap: balance; }
+.persona-match { display: inline-flex; align-items: center; gap: .4rem; border-radius: 999px; background: var(--story-text); padding: .3rem .75rem; color: var(--story-background); font-size: .8125rem; font-weight: 700; }
+.meme-frame { position: relative; overflow: hidden; border-radius: 22px; box-shadow: 0 20px 44px -20px color-mix(in srgb, var(--story-text) 60%, transparent); }
+.meme-frame .media-hero-img { height: min(38dvh, 360px); }
+.meme-count { position: absolute; right: .7rem; top: .7rem; border-radius: 999px; background: var(--story-accent); padding: .3rem .7rem; color: #fff; font-size: 1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.gallery-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
+.gallery-grid .media-thumb-img { aspect-ratio: 1; }

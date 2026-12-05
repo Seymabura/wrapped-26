@@ -5,7 +5,8 @@ import { useMemo, useState } from "react";
 import { X } from "lucide-react";
 import { StoryCounter } from "./StoryCounter";
 import { StoryWordReveal } from "./StoryWordReveal";
-import { ShareCard } from "./ShareCard";
+import { FriendShareButton, ShareCard } from "./ShareCard";
+import { pctAcc } from "../../lib/tr";
 import { calendarVerdict, hourVerdict, likedVerdict, likesVerdict, monthVerdict, peopleVerdict, quietVerdict, topicVerdict, topTweetsVerdict, volumeVerdict, wordsVerdict } from "../../lib/verdicts";
 import type { ArchiveTweet, RankedTweet, WrappedStats } from "../../lib/types";
 import type { StoryExtras, StoryScreenContext } from "./types";
@@ -155,6 +156,84 @@ function WordCloud({ words }: { words: Array<{ value: string; count: number }> }
       </motion.li>;
     })}
   </ul>;
+}
+
+function MemeSlide({ mediaSummary }: StoryScreenContext) {
+  const reducedMotion = useReducedMotion();
+  const [top, ...others] = mediaSummary!.reused;
+  const noun = top.kind === "video" ? "videoyu" : "görseli";
+  return <div>
+    <Kicker>Seni anlatan meme</Kicker>
+    <Title className="mt-2">{`Bu ${noun} çok kullandın.`}</Title>
+    <motion.div className="meme-frame mt-4" initial={reducedMotion ? false : { opacity: 0, scale: 0.9, rotate: 2 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 180, damping: 18 }}>
+      <MediaView file={top.file} className="media-hero-img" label="En çok kullandığın görsel" />
+      <span className="meme-count">×{top.tweetIds.length}</span>
+    </motion.div>
+    <Verdict className="mt-4">{`Tam ${top.tweetIds.length} farklı tweet'te kullandın. Bu artık senin imza meme'in.`}</Verdict>
+    {others.length > 0 && <p className="mt-3 text-sm" style={{ color: "var(--story-muted)" }}>{others.length} görseli daha birden fazla kez kullandın.</p>}
+  </div>;
+}
+
+function GallerySlide({ stats, media, mediaSummary }: StoryScreenContext) {
+  const reducedMotion = useReducedMotion();
+  const items = mediaWithFiles(stats, { media }).slice(4, 13);
+  return <div>
+    <Kicker>Galerinden 2026</Kicker>
+    <Title className="mt-2">Yılın görsellerle.</Title>
+    <div className="gallery-grid mt-4">
+      {items.map((tweet, i) => <motion.div key={tweet.id} className="media-thumb" initial={reducedMotion ? false : { opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: reducedMotion ? 0 : i * 0.07, duration: 0.35 }}>
+        <MediaView file={media.get(tweet.id)![0]} className="media-thumb-img" label={`${number(tweet.likes)} beğenili görselli tweet`} />
+        <span>{number(tweet.likes)}</span>
+      </motion.div>)}
+    </div>
+    {mediaSummary && <p className="mt-4 text-sm" style={{ color: "var(--story-muted)" }}>Bu yıl {number(mediaSummary.photos)} tweet&apos;te fotoğraf, {number(mediaSummary.videos)} tweet&apos;te video paylaştın.</p>}
+  </div>;
+}
+
+function FriendSlide({ stats, username, onPause, onResume }: StoryScreenContext) {
+  const friend = stats.social.friend!;
+  const since = new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long" }).format(new Date(friend.firstDate));
+  return <div>
+    <Kicker>Arkadaş kartı</Kicker>
+    <Title className="mt-2">{`@${friend.username} ile 2026`}</Title>
+    <p className="story-number mt-4"><StoryCounter value={friend.count} /></p>
+    <p className="mt-1 text-base">yanıt yazdın. İlki: {since}.</p>
+    <p className="mt-1 text-sm" style={{ color: "var(--story-muted)" }}>Bütün yanıtlarının {pctAcc(friend.share)} ona gitti.</p>
+    <div className="mt-5 flex flex-col gap-3" aria-label="Ona yazdığın en sevilen yanıtlar">
+      {friend.tweets.map((tweet) => <p key={tweet.id} className="friend-quote">{excerpt(tweet.text, 120)}</p>)}
+    </div>
+    <div className="mt-5"><FriendShareButton friend={friend} username={username} onBusy={(busy) => busy ? onPause() : onResume()} /></div>
+  </div>;
+}
+
+function KarneSlide({ stats }: StoryScreenContext) {
+  const karne = stats.karne!;
+  const reducedMotion = useReducedMotion();
+  return <div>
+    <Kicker>2026 Twitter karnen</Kicker>
+    <Title className="mt-2">Notların açıklandı.</Title>
+    <div className="karne mt-3" role="table" aria-label="Twitter karnesi">
+      {karne.rows.map((row, i) => <motion.div role="row" key={row.subject} className="karne-row" initial={reducedMotion ? false : { opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: reducedMotion ? 0 : 0.2 + i * 0.12 }}>
+        <div role="cell"><p className="karne-subject">{row.subject}</p><p className="karne-detail">{row.detail}</p></div>
+        <motion.span role="cell" className="karne-grade" style={{ color: row.grade === "AA" || row.grade === "BA" ? "var(--story-accent)" : undefined }} initial={reducedMotion ? false : { opacity: 0, scale: 1.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: reducedMotion ? 0 : 0.5 + i * 0.12, type: "spring", stiffness: 300, damping: 15 }}>{row.grade}</motion.span>
+      </motion.div>)}
+      <div className="karne-gpa"><span>Genel ortalama</span><span>{karne.gpa.toLocaleString("tr-TR", { minimumFractionDigits: 2 })} / 4</span></div>
+    </div>
+    <Verdict className="mt-3">{karne.note}</Verdict>
+  </div>;
+}
+
+function PersonaSlide({ stats }: StoryScreenContext) {
+  const persona = stats.persona!;
+  const reducedMotion = useReducedMotion();
+  return <div>
+    <Kicker>Hangi Twitter tipisin?</Kicker>
+    <motion.p className="persona-name mt-3" initial={reducedMotion ? false : { opacity: 0, y: 20, filter: "blur(10px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}>{persona.name}</motion.p>
+    <motion.p className="mt-3" initial={reducedMotion ? false : { opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: reducedMotion ? 0 : 0.7 }}><span className="persona-match">%{persona.match} uyum</span></motion.p>
+    <p className="mt-4 text-xl font-bold leading-tight">{persona.tagline}</p>
+    <p className="mt-2 max-w-[34ch] text-base leading-snug" style={{ color: "var(--story-muted)" }}>{persona.description}</p>
+    <ul className="evidence-list mt-4" aria-label="Bu tipin dayanağı">{persona.traits.map((trait) => <li key={trait}>{trait}</li>)}</ul>
+  </div>;
 }
 
 function SummarySlide({ stats, username, onRestart, onPause, onResume }: StoryScreenContext) {
@@ -360,6 +439,16 @@ export const storySlides = [
     render: (context: StoryScreenContext) => <MediaSlide {...context} />,
   },
   {
+    id: "meme", theme: "peach" as const, durationMs: 11_000,
+    isAvailable: (_: WrappedStats, extras: StoryExtras) => (extras.mediaSummary?.reused[0]?.tweetIds.length ?? 0) >= 2,
+    render: (context: StoryScreenContext) => <MemeSlide {...context} />,
+  },
+  {
+    id: "gallery", theme: "stone" as const, durationMs: 10_000,
+    isAvailable: (s: WrappedStats, extras: StoryExtras) => mediaWithFiles(s, extras).length >= 10,
+    render: (context: StoryScreenContext) => <GallerySlide {...context} />,
+  },
+  {
     id: "topics", theme: "peach" as const, durationMs: 12_000,
     isAvailable: (s: WrappedStats) => s.insights.topics.length >= 2,
     render: ({ stats }: StoryScreenContext) => <div>
@@ -401,6 +490,37 @@ export const storySlides = [
         {stats.social.repliedTo.slice(0, 10).map((p, i) => <CompactRow key={p.username} index={i + 1} title={"@" + p.username} meta={`${number(p.count)} yanıt`} />)}
       </ol>
     </div>,
+  },
+  {
+    id: "friend", theme: "blush" as const, durationMs: 14_000,
+    isAvailable: (s: WrappedStats) => Boolean(s.social.friend && s.social.friend.count >= 5),
+    render: (context: StoryScreenContext) => <FriendSlide {...context} />,
+  },
+  {
+    id: "mentions", theme: "stone" as const, durationMs: 10_000,
+    isAvailable: (s: WrappedStats) => Boolean(s.mentions),
+    render: ({ stats }: StoryScreenContext) => {
+      const m = stats.mentions!;
+      const rate = m.liked ? m.answered / m.liked : 0;
+      return <div>
+        <Kicker>Sana gelen ment&apos;ler</Kicker>
+        <p className="story-number mt-3"><StoryCounter value={m.answered} /></p>
+        <Title className="mt-2">ment&apos;e cevap yazdın.</Title>
+        <p className="mt-4 text-base">Beğendiğin {number(m.liked)} ment&apos;in <b>{pctAcc(rate)}ne</b> de cevap verdin.</p>
+        <Verdict className="mt-5">{rate >= 0.6 ? "Sen ment'leri cevapsız bırakmayanlardansın. Altın kalpli." : rate >= 0.3 ? "Bazen beğenip geçiyorsun, bazen sohbete dalıyorsun." : "Beğeniyorsun ama cevap yazmaya üşeniyorsun. Klasik."}</Verdict>
+        <p className="mt-4 text-xs" style={{ color: "var(--story-muted)" }}>X arşivi sana gelen bütün ment&apos;leri tutmuyor. Sadece beğendiklerine bakabildik.</p>
+      </div>;
+    },
+  },
+  {
+    id: "karne", theme: "peach" as const, durationMs: 13_000,
+    isAvailable: (s: WrappedStats) => Boolean(s.karne),
+    render: (context: StoryScreenContext) => <KarneSlide {...context} />,
+  },
+  {
+    id: "persona", theme: "dusk" as const, durationMs: 12_000,
+    isAvailable: (s: WrappedStats) => Boolean(s.persona),
+    render: (context: StoryScreenContext) => <PersonaSlide {...context} />,
   },
   {
     id: "one-word", theme: "blushTop" as const, durationMs: 12_000,

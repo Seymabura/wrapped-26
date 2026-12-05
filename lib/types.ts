@@ -1,4 +1,5 @@
 import type { Insights } from "./insights";
+import type { Karne, Persona } from "./persona";
 export interface ArchiveTweet {
   id: string;
   createdAt: string;
@@ -53,7 +54,10 @@ export interface WrappedStats {
   popularity: { topTweets: RankedTweet[]; mostLiked: RankedTweet | null; mostRetweeted: RankedTweet | null; mediaTweets: RankedTweet[]; firstTweet: RankedTweet | null };
   liked: { count: number; topics: Array<{ key: string; label: string; count: number }>; repliesToYou: number; laughShare: number } | null;
   topics: { words: Array<{ value: string; count: number }>; hashtags: Array<{ value: string; count: number }>; emojis: Array<{ value: string; count: number }> };
-  social: { distinctPeople: number; topTenShare: number; repliedTo: Array<{ username: string; count: number }> };
+  social: { distinctPeople: number; topTenShare: number; repliedTo: Array<{ username: string; count: number }>; friend: { username: string; count: number; share: number; firstDate: string; tweets: RankedTweet[] } | null };
+  mentions: { liked: number; answered: number } | null;
+  persona: Persona | null;
+  karne: Karne | null;
   formats: Array<{ type: "text" | "photo" | "video" | "gif" | "quote"; count: number; percent: number }>;
   achievements: { longestFlood: number; likedTweets: number | null };
   views: number | null;
