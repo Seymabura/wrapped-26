@@ -1,14 +1,14 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { X } from "lucide-react";
 import { StoryCounter } from "./StoryCounter";
 import { StoryWordReveal } from "./StoryWordReveal";
 import { ShareCard } from "./ShareCard";
-import { activityCopy, nightCopy } from "../../lib/copy";
-import type { ArchiveTweet, WrappedStats } from "../../lib/types";
-import type { StoryScreenContext } from "./types";
+import { calendarVerdict, hourVerdict, likedVerdict, likesVerdict, monthVerdict, peopleVerdict, quietVerdict, topicVerdict, topTweetsVerdict, volumeVerdict, wordsVerdict } from "../../lib/verdicts";
+import type { ArchiveTweet, RankedTweet, WrappedStats } from "../../lib/types";
+import type { StoryExtras, StoryScreenContext } from "./types";
 
 const number = (value: number) => value.toLocaleString("tr-TR");
 const percent = (value: number) => "%" + Math.round(value * 100);
@@ -88,6 +88,75 @@ function MonthDots({ counts, top, low }: { counts: number[]; top: number; low: n
   </div>;
 }
 
+
+function Verdict({ children, className = "" }: { children: string; className?: string }) {
+  const reducedMotion = useReducedMotion();
+  return <motion.p className={"verdict " + className} initial={reducedMotion ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reducedMotion ? 0 : 1.1, duration: 0.45 }}>{children}</motion.p>;
+}
+
+// Görsel dosyaları yalnızca gösterilirken yerel bir nesne URL'ine çevrilir. Dosya sayısı az (en fazla 4),
+// sayfa kapanınca ya da veriler silinince tarayıcı bunları bırakır.
+const objectUrls = new WeakMap<File, string>();
+function useObjectUrl(file: File | undefined) {
+  return useMemo(() => {
+    if (!file || typeof URL === "undefined") return null;
+    const cached = objectUrls.get(file);
+    if (cached) return cached;
+    const url = URL.createObjectURL(file);
+    objectUrls.set(file, url);
+    return url;
+  }, [file]);
+}
+
+function MediaView({ file, className, label }: { file: File; className: string; label: string }) {
+  const url = useObjectUrl(file);
+  if (!url) return <div className={className + " media-placeholder"} />;
+  return /\.mp4$/i.test(file.name)
+    ? <video src={url} className={className} autoPlay muted loop playsInline aria-label={label} />
+    // eslint-disable-next-line @next/next/no-img-element
+    : <img src={url} className={className} alt={label} />;
+}
+
+const mediaWithFiles = (stats: WrappedStats, extras: StoryExtras) => stats.popularity.mediaTweets.filter((tweet) => extras.media.get(tweet.id)?.length);
+
+function MediaSlide({ stats, media }: StoryScreenContext) {
+  const items = mediaWithFiles(stats, { media }).slice(0, 4);
+  const [hero, ...rest] = items as [RankedTweet, ...RankedTweet[]];
+  const reducedMotion = useReducedMotion();
+  return <div>
+    <Kicker>Yılın görseli</Kicker>
+    <Title className="mt-2">Bunu çok sevdiler.</Title>
+    <motion.figure className="media-hero mt-4" initial={reducedMotion ? false : { opacity: 0, scale: 0.96, rotate: -1.5 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}>
+      <MediaView file={media.get(hero.id)![0]} className="media-hero-img" label="En çok beğenilen görselli tweet'in" />
+      <figcaption><span className="media-likes">{number(hero.likes)} beğeni</span>{excerpt(hero.text, 70) && <span className="media-caption">{excerpt(hero.text, 70)}</span>}</figcaption>
+    </motion.figure>
+    {rest.length > 0 && <div className="media-strip mt-3" aria-label="Diğer sevilen görsellerin">
+      {rest.map((tweet, i) => <motion.div key={tweet.id} className="media-thumb" initial={reducedMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reducedMotion ? 0 : 0.5 + i * 0.12 }}>
+        <MediaView file={media.get(tweet.id)![0]} className="media-thumb-img" label={`${number(tweet.likes)} beğenili görselli tweet`} />
+        <span>{number(tweet.likes)}</span>
+      </motion.div>)}
+    </div>}
+  </div>;
+}
+
+function WordCloud({ words }: { words: Array<{ value: string; count: number }> }) {
+  const reducedMotion = useReducedMotion();
+  const list = words.slice(0, 10);
+  const max = list[0]?.count ?? 1;
+  // Büyükten küçüğe değil, ortada en büyük olacak şekilde sırala: 9 7 5 3 1 0 2 4 6 8
+  const order = [...list.keys()].sort((a, b) => (a % 2 ? -a : a) - (b % 2 ? -b : b));
+  return <ul className="word-cloud mt-6" aria-label="En sık kullandığın 10 kelime">
+    {order.map((i, position) => {
+      const word = list[i];
+      const size = 0.95 + Math.sqrt(word.count / max) * (i === 0 ? 2.6 : 1.6);
+      return <motion.li key={word.value} style={{ fontSize: `${size}rem`, color: i === 0 ? "var(--story-accent)" : i < 3 ? "var(--story-text)" : "color-mix(in srgb, var(--story-text) 62%, transparent)", fontWeight: i < 3 ? 700 : 500 }}
+        initial={reducedMotion ? false : { opacity: 0, scale: 0.6, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 260, damping: 20, delay: reducedMotion ? 0 : 0.15 + position * 0.06 }}>
+        {word.value}<sup>{number(word.count)}</sup>
+      </motion.li>;
+    })}
+  </ul>;
+}
+
 function SummarySlide({ stats, username, onRestart, onPause, onResume }: StoryScreenContext) {
   const [sharing, setSharing] = useState(false);
   const reducedMotion = useReducedMotion();
@@ -158,7 +227,21 @@ export const storySlides = [
       <dl className="mt-8 grid grid-cols-3 gap-3 border-t border-current/15 pt-4">
         {([["Tweet", stats.totals.mainTweets], ["Yanıt", stats.totals.replies + stats.totals.selfReplies], ["RT", stats.totals.retweets]] as const).map(([k, v]) => <div key={k}><dt className="text-sm" style={{ color: "var(--story-muted)" }}>{k}</dt><dd className="serif-type mt-1 text-3xl">{number(v)}</dd></div>)}
       </dl>
+      <Verdict className="mt-6">{volumeVerdict(stats.totals.tweets)}</Verdict>
     </div>,
+  },
+  {
+    id: "first-tweet", theme: "peach" as const, durationMs: 9_000,
+    isAvailable: (s: WrappedStats) => Boolean(s.popularity.firstTweet),
+    render: ({ stats }: StoryScreenContext) => {
+      const tweet = stats.popularity.firstTweet!;
+      const date = new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(tweet.date));
+      return <div>
+        <Kicker>Her şey böyle başladı</Kicker>
+        <Title className="mt-2">{"2026'ya bu tweet'le girdin."}</Title>
+        <blockquote className="quote-card quote-card-large mt-6"><p>{excerpt(tweet.text, 200)}</p><footer>{date} · {number(tweet.likes)} beğeni</footer></blockquote>
+      </div>;
+    },
   },
   {
     id: "calendar", theme: "stoneLow" as const,
@@ -166,9 +249,10 @@ export const storySlides = [
     render: ({ stats, archive }: StoryScreenContext) => <div>
       <Kicker>Takvim</Kicker>
       <Title className="mt-2">{`Yılın ${number(stats.time.activeDays)} gününde yazdın.`}</Title>
-      <p className="mt-3 text-base" style={{ color: "var(--story-muted)" }}>{activityCopy(stats.time.elapsedDays ? stats.time.activeDays / stats.time.elapsedDays : 0)}</p>
+      
       <ActivityCalendar archive={archive.tweets} />
       <p className="mt-5 text-base">En uzun seri <b>{number(stats.time.longestStreak.days)} gün</b></p>
+      <Verdict className="mt-4">{calendarVerdict(stats.time.elapsedDays ? stats.time.activeDays / stats.time.elapsedDays : 0, stats.time.longestStreak.days)}</Verdict>
     </div>,
   },
   {
@@ -183,6 +267,7 @@ export const storySlides = [
         <Row index={stats.time.onlyRetweetDays} title="gün sadece RT attın" delay={1} />
         {stats.time.longestBreak.days > 0 && <Row index={stats.time.longestBreak.days} title="gün süren en uzun aran" delay={2} />}
       </Rows>
+      <Verdict className="mt-4">{quietVerdict(stats.time.inactiveDays + stats.time.onlyRetweetDays)}</Verdict>
     </div>,
   },
   {
@@ -196,7 +281,7 @@ export const storySlides = [
       <ol className="mt-1" aria-label="Günün saat dilimlerine göre tweet sayıları">
         {[...stats.time.dayParts].sort((a, b) => b.count - a.count).map((part, i) => <CompactRow key={part.label} index={i + 1} title={<span style={i === 0 ? { color: "var(--story-accent)" } : undefined}>{part.label}</span>} meta={<span style={i === 0 ? { color: "var(--story-accent)" } : undefined}>{number(part.count)} · {percent(part.percent)}</span>} />)}
       </ol>
-      <p className="mx-auto mt-1 max-w-[32ch] text-center text-xs">{nightCopy(stats.time.nightRatio)} Tweet&apos;lerinin <b>{percent(stats.time.nightRatio)}</b>&apos;i gece 00–05 arası.</p>
+      <Verdict className="mt-3">{hourVerdict(stats.time.activeHour!, stats.time.nightRatio)}</Verdict>
     </div>,
   },
   {
@@ -212,6 +297,7 @@ export const storySlides = [
         <Title className="mt-2">{`En hareketli ayın ${monthNames[top]}.`}</Title>
         <p className="mt-3 text-base" style={{ color: "var(--story-muted)" }}>{number(counts[top])} tweet. En sessiz ayın {monthNames[low]}, {number(counts[low])} tweet.</p>
         <MonthDots counts={counts} top={top} low={low} />
+        <Verdict className="mt-6">{monthVerdict(monthNames[top], counts[top], monthNames[low])}</Verdict>
       </div>;
     },
   },
@@ -223,13 +309,32 @@ export const storySlides = [
       <p className="story-number mt-3"><StoryCounter value={stats.totals.likes} /></p>
       <Title className="mt-3">beğeni topladın.</Title>
       <p className="mt-4 text-base" style={{ color: "var(--story-muted)" }}>Tweet başına ortalama {number(Math.round(stats.totals.averageLikes))} beğeni{stats.totals.retweetsReceived > 0 ? `, toplam ${number(stats.totals.retweetsReceived)} RT.` : "."}</p>
+      <Verdict className="mt-5">{likesVerdict(stats.totals.averageLikes)}</Verdict>
     </div>,
+  },
+  {
+    id: "liked", theme: "dusk" as const, durationMs: 11_000,
+    isAvailable: (s: WrappedStats) => Boolean(s.liked && s.liked.topics.length),
+    render: ({ stats }: StoryScreenContext) => {
+      const liked = stats.liked!;
+      return <div>
+        <Kicker>Kalp attıkların</Kicker>
+        <p className="story-number mt-3"><StoryCounter value={liked.count} /></p>
+        <Title className="mt-2">tweet beğendin.</Title>
+        <ol className="mt-5" aria-label="En çok beğendiğin konular">
+          {liked.topics.map((topic, i) => <Row key={topic.key} index={i + 1} delay={i} title={topic.label} side={number(topic.count)} highlight={i === 0} />)}
+        </ol>
+        {liked.repliesToYou > 0 && <p className="mt-3 text-sm" style={{ color: "var(--story-muted)" }}>Sana yazılan <b style={{ color: "var(--story-text)" }}>{number(liked.repliesToYou)}</b> yanıtı da beğendin.</p>}
+        <Verdict className="mt-4">{likedVerdict(liked)}</Verdict>
+      </div>;
+    },
   },
   {
     id: "top-ten", theme: "blushTop" as const, durationMs: 14_000,
     isAvailable: (s: WrappedStats) => s.popularity.topTweets.some((t) => t.likes > 0),
     render: ({ stats }: StoryScreenContext) => <div>
       <Title>En çok sevilen 10 tweet</Title>
+      <p className="verdict verdict-small mt-1">{topTweetsVerdict(stats.popularity.topTweets[0]?.likes ?? 0)}</p>
       <ol className="compact-rank-list mt-2" aria-label="En çok beğenilen 10 tweet">
         {stats.popularity.topTweets.slice(0, 10).map((t, i) => <CompactRow key={t.id} index={i + 1} title={<span title={t.text}>{excerpt(t.text, 500)}</span>} meta={`${number(t.likes)} beğeni`} />)}
       </ol>
@@ -250,6 +355,11 @@ export const storySlides = [
     },
   },
   {
+    id: "media", theme: "blushTop" as const, durationMs: 11_000,
+    isAvailable: (s: WrappedStats, extras: StoryExtras) => mediaWithFiles(s, extras).length > 0,
+    render: (context: StoryScreenContext) => <MediaSlide {...context} />,
+  },
+  {
     id: "topics", theme: "peach" as const, durationMs: 12_000,
     isAvailable: (s: WrappedStats) => s.insights.topics.length >= 2,
     render: ({ stats }: StoryScreenContext) => <div>
@@ -257,7 +367,7 @@ export const storySlides = [
       <Rows label="En çok konuştuğun konular">
         {stats.insights.topics.slice(0, 5).map((t, i) => <Row key={t.key} index={i + 1} delay={i} title={t.label} meta={t.keywords.length ? `çoğu ${joinTr(t.keywords)}` : undefined} side={`${number(t.count)}`} highlight={i === 0} />)}
       </Rows>
-      <p className="mt-4 text-xs" style={{ color: "var(--story-muted)" }}>Sağdaki sayılar o konuya değen tweet ve yanıtların.</p>
+      <Verdict className="mt-4">{topicVerdict(stats.insights.topics[0]?.key)}</Verdict>
     </div>,
   },
   {
@@ -275,10 +385,10 @@ export const storySlides = [
     id: "words", theme: "stoneLow" as const, durationMs: 11_000,
     isAvailable: (s: WrappedStats) => s.topics.words.length >= 3,
     render: ({ stats }: StoryScreenContext) => <div>
-      <Title>En sık kelimelerin</Title>
-      <ol className="word-grid mt-3" aria-label="En sık kullandığın 10 kelime">
-        {stats.topics.words.slice(0, 10).map((w, i) => <li key={w.value} className="rank-row word-grid-row"><span className="rank-num">{i + 1}</span><span className="rank-title truncate">{w.value}</span><span className="word-grid-count">{number(w.count)}</span></li>)}
-      </ol>
+      <Kicker>Kelime dağarcığın</Kicker>
+      <Title className="mt-2">En sık kelimelerin</Title>
+      <WordCloud words={stats.topics.words} />
+      <Verdict className="mt-6">{wordsVerdict(stats.topics.words[0].value, stats.topics.words[0].count)}</Verdict>
     </div>,
   },
   {
@@ -286,6 +396,7 @@ export const storySlides = [
     isAvailable: (s: WrappedStats) => s.social.distinctPeople > 0,
     render: ({ stats }: StoryScreenContext) => <div>
       <Title>En çok yanıt verdiğin 10 kişi</Title>
+      <p className="verdict verdict-small mt-1">{peopleVerdict(stats.social.topTenShare, stats.social.repliedTo[0]?.username)}</p>
       <ol className="compact-rank-list mt-2" aria-label="En çok yanıt verdiğin 10 kişi">
         {stats.social.repliedTo.slice(0, 10).map((p, i) => <CompactRow key={p.username} index={i + 1} title={"@" + p.username} meta={`${number(p.count)} yanıt`} />)}
       </ol>

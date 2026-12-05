@@ -15,9 +15,9 @@ const DEFAULT_DURATION = 9_000;
 
 export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
   const router = useRouter();
-  const { archive, username, stats, clearData } = useAppState();
+  const { archive, username, stats, clearData, media } = useAppState();
   const reducedMotion = useReducedMotion();
-  const availableScreens = useMemo(() => stats ? getAvailableScreens(screens, stats) : [], [screens, stats]);
+  const availableScreens = useMemo(() => stats ? getAvailableScreens(screens, stats, { media }) : [], [screens, stats, media]);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
@@ -144,12 +144,12 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
       <div className="relative z-10 flex min-h-0 flex-1 items-center py-8" aria-live="polite" aria-atomic="true">
         <AnimatePresence mode="wait" initial={false}>
           <motion.article key={current.id} className={"story-content w-full" + (current.id === "summary" ? " summary-story-content" : "")} initial={{ opacity: 0, y: reducedMotion ? 0 : 10, scale: 1, filter: reducedMotion ? "blur(0px)" : "blur(8px)" }} animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }} exit={{ opacity: 0, y: reducedMotion ? 0 : -6, scale: 1, filter: reducedMotion ? "blur(0px)" : "blur(6px)" }} transition={{ duration: reducedMotion ? 0.16 : 0.48, ease: "easeOut" }}>
-            {current.render({ stats, archive: archive!, username, index: activeIndex, total: availableScreens.length, onRestart: restart, onExit: exitToHome, onPause: pause, onResume: resume })}
+            {current.render({ stats, archive: archive!, username, index: activeIndex, total: availableScreens.length, onRestart: restart, onExit: exitToHome, onPause: pause, onResume: resume, media })}
           </motion.article>
         </AnimatePresence>
       </div>
 
-      {paused && <div className="absolute inset-0 z-20 grid place-items-center bg-black/15 backdrop-blur-[2px]" aria-live="polite"><p className="rounded-full border border-current/50 px-5 py-2 text-sm font-bold">Duraklatıldı</p></div>}
+      {paused && current.id !== "summary" && <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center bg-black/15 backdrop-blur-[2px]" aria-live="polite"><p className="rounded-full border border-current/50 px-5 py-2 text-sm font-bold">Duraklatıldı</p></div>}
       {(current.manualAdvance || activeIndex < 2) && <p className="relative z-30 mt-auto text-center text-xs font-medium opacity-70">{current.manualAdvance ? "Bitince dokun" : "Dokun · ileri"}</p>}
     </section>
   </main>;

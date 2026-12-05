@@ -1,4 +1,5 @@
-import { buildInsights } from "./insights";
+import { buildInsights, isLaugh, topicsOf } from "./insights";
+import { TOPIC_DEFS } from "./lexicon";
 import { snowflakeDate } from "./snowflake";
 import { STOPWORDS, ENGLISH_STOPWORDS } from "./stopwords";
 import { buildStyle } from "./style";
@@ -105,7 +106,7 @@ function longestRun(present: (day: number) => boolean, from: number, to: number)
   return best;
 }
 
-export function calculateStats(input: ArchiveTweet[], settings: StatsSettings = {}, likes: Array<{ tweetId: string }> | null = null): WrappedStats {
+export function calculateStats(input: ArchiveTweet[], settings: StatsSettings = {}, likes: Array<{ tweetId: string; text?: string }> | null = null): WrappedStats {
   const unique = collapseEdits(input);
   const yearTweets = unique.filter((tweet) => {
     const date = parseDate(tweet.createdAt);
@@ -170,7 +171,12 @@ export function calculateStats(input: ArchiveTweet[], settings: StatsSettings = 
   const mainRetweets = mainTweets.reduce((sum, tweet) => sum + tweet.retweetCount, 0);
   const averageLikes = mainTweets.length ? mainLikes / mainTweets.length : 0;
   const averageRetweets = mainTweets.length ? mainRetweets / mainTweets.length : 0;
-  const rankedTweets: RankedTweet[] = nonRetweets.map((tweet) => ({ id: tweet.id, text: tweet.text, likes: tweet.favoriteCount, retweets: tweet.retweetCount, date: tweet.createdAt, url: `https://x.com/i/status/${tweet.id}` }));
+  const mediaTypeOf = (tweet: ArchiveTweet): RankedTweet["mediaType"] => tweet.mediaTypes.includes("video") ? "video" : tweet.mediaTypes.includes("animated_gif") ? "gif" : tweet.mediaTypes.includes("photo") ? "photo" : undefined;
+  const rankedTweets: RankedTweet[] = nonRetweets.map((tweet) => ({ id: tweet.id, text: tweet.text, likes: tweet.favoriteCount, retweets: tweet.retweetCount, date: tweet.createdAt, url: `https://x.com/i/status/${tweet.id}`, mediaType: mediaTypeOf(tweet) }));
+  const mainIds = new Set(mainTweets.map((tweet) => tweet.id));
+  const mediaTweets = rankedTweets.filter((tweet) => tweet.mediaType).sort((a, b) => b.likes - a.likes).slice(0, 12);
+  const firstTweet = rankedTweets.filter((tweet) => mainIds.has(tweet.id) && tweet.text.replace(/https?:\/\/\S+/g, "").trim().length >= 8)
+    .sort((a, b) => (parseDate(a.date)?.getTime() ?? 0) - (parseDate(b.date)?.getTime() ?? 0))[0] ?? null;
   const topTweets = [...rankedTweets].sort((a, b) => b.likes - a.likes).slice(0, 10);
 
   // Konular: kelimeler Türkçe karakterden bağımsız sayılır, en sık yazım gösterilir.
@@ -218,10 +224,22 @@ export function calculateStats(input: ArchiveTweet[], settings: StatsSettings = 
   }
   const formatRows = Object.entries(formatsCounts).map(([type, count]) => ({ type: type as WrappedStats["formats"][number]["type"], count, percent: nonRetweets.length ? count / nonRetweets.length * 100 : 0 }));
   const viewValues = yearTweets.map((tweet) => tweet.views).filter((view): view is number => view !== undefined);
-  const likedTweets = likes ? likes.reduce((count, like) => {
-    const date = snowflakeDate(like.tweetId);
-    return count + (date && istanbulParts(date)?.year === 2026 ? 1 : 0);
-  }, 0) : null;
+  const yearLikes = likes ? likes.filter((like) => { const date = snowflakeDate(like.tweetId); return Boolean(date && istanbulParts(date)?.year === 2026); }) : null;
+  const likedTweets = yearLikes ? yearLikes.length : null;
+  let liked: WrappedStats["liked"] = null;
+  if (yearLikes && yearLikes.length >= 20) {
+    const counts = new Map<string, number>();
+    let laughs = 0, repliesToYou = 0;
+    const handle = settings.username?.replace(/^@/, "").toLocaleLowerCase("tr-TR");
+    for (const like of yearLikes) {
+      const text = like.text ?? "";
+      if (handle && text.toLocaleLowerCase("tr-TR").startsWith("@" + handle)) repliesToYou++;
+      for (const key of topicsOf(text).topics) counts.set(key, (counts.get(key) ?? 0) + 1);
+      if (isLaugh(text)) laughs++;
+    }
+    const topics = TOPIC_DEFS.filter((def) => def.key !== "politics").map((def) => ({ key: def.key, label: def.label, count: counts.get(def.key) ?? 0 })).filter((topic) => topic.count > 0).sort((a, b) => b.count - a.count).slice(0, 3);
+    liked = { count: yearLikes.length, topics, repliesToYou, laughShare: laughs / yearLikes.length };
+  }
   const longestFlood = longestFloodRun(yearTweets, settings.username, settings.accountId);
   const topDayPart = timedTweetCount ? [...dayParts].sort((a, b) => b.count - a.count)[0] : null;
   const insights = buildInsights(nonRetweets.map((tweet) => ({ text: tweet.text, isReply: Boolean(tweet.replyToStatusId), hasMedia: tweet.mediaTypes.length > 0 })), {
@@ -232,7 +250,8 @@ export function calculateStats(input: ArchiveTweet[], settings: StatsSettings = 
   return {
     totals: { tweets: yearTweets.length, mainTweets: mainTweets.length, replies: otherReplies.length, selfReplies: selfReplies.length, retweets: retweets.length, likes: totalLikes, mainLikes, retweetsReceived: nonRetweets.reduce((sum, tweet) => sum + tweet.retweetCount, 0), averageLikes, averageRetweets },
     time: { activeDays: activeDays.size, elapsedDays, onlyRetweetDays, inactiveDays, longestStreak, longestBreak, activeMonth: monthCounts.some(Boolean) ? MONTHS[monthTop] : null, activeWeekday: rank(weekdayCounts, 1)[0]?.value ?? null, activeHour: activeCount ? hourTop : null, hours, dayParts, months: monthCounts, nightRatio },
-    popularity: { topTweets, mostLiked: topTweets[0] ?? null, mostRetweeted: [...rankedTweets].sort((a, b) => b.retweets - a.retweets)[0] ?? null },
+    popularity: { topTweets, mostLiked: topTweets[0] ?? null, mostRetweeted: [...rankedTweets].sort((a, b) => b.retweets - a.retweets)[0] ?? null, mediaTweets, firstTweet },
+    liked,
     topics: { words, hashtags: rank(hashtags, 10), emojis: countEmojis(nonRetweets.map((tweet) => tweet.text)) },
     social: { distinctPeople: people.size, topTenShare, repliedTo },
     formats: formatRows,

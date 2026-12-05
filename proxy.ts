@@ -10,6 +10,7 @@ export function proxy(request: NextRequest) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
+    "media-src 'self' blob:",
     `connect-src 'self'${isDev ? " ws: http://localhost:*" : ""}`,
     "worker-src 'self' blob:",
     "object-src 'none'",

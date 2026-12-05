@@ -12,7 +12,10 @@ export interface StoryScreenContext {
   onExit: () => void;
   onPause: () => void;
   onResume: () => void;
+  media: Map<string, File[]>;
 }
+
+export interface StoryExtras { media: Map<string, File[]> }
 
 export interface StoryScreen {
   id: string;
@@ -20,6 +23,6 @@ export interface StoryScreen {
   durationMs?: number;
   manualAdvance?: boolean;
   /** Return false when the story has no meaningful data for this screen. */
-  isAvailable?: (stats: WrappedStats) => boolean;
+  isAvailable?: (stats: WrappedStats, extras: StoryExtras) => boolean;
   render: (context: StoryScreenContext) => ReactNode;
 }

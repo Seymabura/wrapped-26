@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type DragEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, FileText, LoaderCircle, LockKeyhole, ShieldCheck, Upload } from "lucide-react";
-import { useAppState } from "../components/app-state";
+import { Check, FileText, ImagePlus, LoaderCircle, LockKeyhole, ShieldCheck, Upload } from "lucide-react";
+import { MEDIA_FILE, useAppState } from "../components/app-state";
 import { isAcceptedArchiveFileName } from "../lib/parse";
 import { parseFilesInWorker } from "../lib/worker-client";
 import { themes } from "../lib/theme";
@@ -23,7 +23,7 @@ const steps = [
 
 export default function Home() {
   const router = useRouter();
-  const { archive, username, setArchive, setUsername, clearData } = useAppState();
+  const { archive, username, setArchive, setUsername, clearData, media, addMedia } = useAppState();
   const [status, setStatus] = useState<UploadStatus>("idle");
   const [error, setError] = useState("");
   const [progress, setProgress] = useState(0);
@@ -32,6 +32,16 @@ export default function Home() {
   const [usernameDraft, setUsernameDraft] = useState("");
   const [fileNotices, setFileNotices] = useState<string[]>([]);
   const filesInput = useRef<HTMLInputElement>(null);
+  const mediaFolderInput = useRef<HTMLInputElement>(null);
+  const mediaFilesInput = useRef<HTMLInputElement>(null);
+  const [mediaNotice, setMediaNotice] = useState("");
+
+  // Sadece adı tweets_media düzenine uyan görseller tutulur; içerikleri yalnızca ekranda gösterilirken okunur.
+  const receiveMedia = useCallback((files: File[]) => {
+    const matching = files.filter((file) => MEDIA_FILE.test(file.name));
+    const added = addMedia(matching);
+    setMediaNotice(added ? `${added.toLocaleString("tr-TR")} görsel eklendi. Hikâyende en çok beğenilenler görünecek.` : "Bu klasörde arşiv görseli bulamadık. data içindeki tweets_media klasörünü seç.");
+  }, [addMedia]);
 
   useEffect(() => {
     if (status !== "processing") return;
@@ -70,19 +80,22 @@ export default function Home() {
     setUsernameDraft("");
     const selected: File[] = [];
     const notices: string[] = [];
+    const mediaFiles = files.filter((file) => MEDIA_FILE.test(file.name));
     for (const file of files) {
+      if (MEDIA_FILE.test(file.name)) continue;
       if (!isAcceptedArchiveFileName(file.name)) notices.push(`Bu dosyaya ihtiyacımız yok: ${file.name}`);
       else if (file.size > MAX_FILE_SIZE) notices.push(`${file.name} 300 MB sınırını aşıyor, bu dosyayı seçmedik.`);
       else selected.push(file);
     }
     setFileNotices(notices);
+    if (mediaFiles.length) receiveMedia(mediaFiles);
     if (!selected.length) {
       setStatus("error");
       setError("tweets.js dosyasını seç. Arşivi açtıktan sonra data klasöründe bulabilirsin.");
       return;
     }
     void startParse(selected);
-  }, [clearData, startParse]);
+  }, [clearData, receiveMedia, startParse]);
 
   const reset = () => {
     clearData();
@@ -91,6 +104,7 @@ export default function Home() {
     setFileNotices([]);
     setProgress(0);
     setUsernameDraft("");
+    setMediaNotice("");
     if (filesInput.current) filesInput.current.value = "";
   };
 
@@ -118,6 +132,8 @@ export default function Home() {
         <p className="mt-4 w-full max-w-[44ch] text-base leading-6 text-[#2B1420]/80">Tweetlerini, alışkanlıklarını ve küçük anlarını tek bir hikâyede gör.</p>
 
         <input ref={filesInput} type="file" accept=".js,text/javascript,application/javascript" multiple className="sr-only" aria-label="tweets.js, account.js ve like.js dosyalarını seç" onChange={(event) => receiveFiles(Array.from(event.currentTarget.files ?? []))} />
+        <input ref={mediaFolderInput} type="file" multiple className="sr-only" aria-label="tweets_media klasörünü seç" {...{ webkitdirectory: "", directory: "" }} onChange={(event) => receiveMedia(Array.from(event.currentTarget.files ?? []))} />
+        <input ref={mediaFilesInput} type="file" multiple accept="image/*,video/mp4" className="sr-only" aria-label="Arşiv görsellerini seç" onChange={(event) => receiveMedia(Array.from(event.currentTarget.files ?? []))} />
         <div onDragEnter={(event) => { event.preventDefault(); setDragging(true); }} onDragOver={(event) => event.preventDefault()} onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false); }} onDrop={onDrop} role="group" aria-label="Arşiv dosyalarını yükleme alanı" className={`mt-10 w-full min-w-0 max-w-[720px] rounded-2xl border border-dashed p-5 text-left backdrop-blur-sm transition-colors sm:p-8 ${dragging ? "border-[#D93B73] bg-white/70" : "border-[#2B1420]/30 bg-white/45"}`}>
           {status === "processing" ? <div className="flex min-h-[210px] flex-col items-center justify-center text-center" aria-live="polite">
             <LoaderCircle size={24} className="animate-spin" aria-hidden="true" />
@@ -139,6 +155,15 @@ export default function Home() {
                 </div>
                 <button type="submit" disabled={!usernameDraft.trim()} className="inline-flex min-h-14 w-full items-center justify-center rounded-full bg-[#2B1420] px-6 text-base font-semibold text-[#FCE6EE] transition hover:bg-[#3D202D] disabled:cursor-not-allowed disabled:opacity-50">Wrapped&apos;ını aç</button>
               </form> : <Link href="/wrapped" className="inline-flex min-h-14 w-full max-w-sm items-center justify-center rounded-full bg-[#2B1420] px-6 text-base font-semibold text-[#FCE6EE] transition hover:bg-[#3D202D]">Wrapped&apos;ını aç</Link>}
+              <div className="w-full max-w-sm border-t border-[#2B1420]/15 pt-5 text-left">
+                <p className="text-sm font-semibold">İstersen görsellerini de ekle</p>
+                <p className="mt-1 text-sm leading-5 text-[#2B1420]/70">Arşivdeki <b>data/tweets_media</b> klasörünü seç. En çok beğenilen görselli tweet&apos;lerin hikâyede görünür. Görseller cihazından çıkmaz.</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button type="button" onClick={() => mediaFolderInput.current?.click()} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#2B1420]/35 px-4 text-sm font-medium"><ImagePlus size={16} aria-hidden="true" /> Klasörü seç</button>
+                  <button type="button" onClick={() => mediaFilesInput.current?.click()} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#2B1420]/20 px-4 text-sm text-[#2B1420]/75">Telefondan tek tek seç</button>
+                </div>
+                {(mediaNotice || media.size > 0) && <p className="mt-2 text-sm text-[#2B1420]/75" role="status">{mediaNotice || `${media.size.toLocaleString("tr-TR")} tweet'in görseli hazır.`}</p>}
+              </div>
               <button type="button" onClick={reset} className="text-sm text-[#2B1420]/65 underline underline-offset-4">Verileri sil</button>
             </div>
           </div> : <div className="flex min-h-[210px] flex-col items-center justify-center text-center">

@@ -1,8 +1,8 @@
 import type { WrappedStats } from "../../lib/types";
-import type { StoryScreen } from "./types";
+import type { StoryExtras, StoryScreen } from "./types";
 
-export function getAvailableScreens(screens: StoryScreen[], stats: WrappedStats): StoryScreen[] {
-  return screens.filter((screen) => screen.isAvailable?.(stats) ?? true);
+export function getAvailableScreens(screens: StoryScreen[], stats: WrappedStats, extras: StoryExtras = { media: new Map() }): StoryScreen[] {
+  return screens.filter((screen) => screen.isAvailable?.(stats, extras) ?? true);
 }
 
 export function splitIntoWords(text: string, locale = "tr"): string[] {

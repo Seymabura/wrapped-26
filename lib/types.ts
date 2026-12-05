@@ -42,6 +42,7 @@ export interface RankedTweet {
   retweets: number;
   date: string;
   url: string;
+  mediaType?: "photo" | "video" | "gif";
 }
 
 export interface DaySpan { days: number; start: string | null; end: string | null }
@@ -49,7 +50,8 @@ export interface DaySpan { days: number; start: string | null; end: string | nul
 export interface WrappedStats {
   totals: { tweets: number; mainTweets: number; replies: number; selfReplies: number; retweets: number; likes: number; mainLikes: number; retweetsReceived: number; averageLikes: number; averageRetweets: number };
   time: { activeDays: number; elapsedDays: number; onlyRetweetDays: number; inactiveDays: number; longestStreak: DaySpan; longestBreak: DaySpan; activeMonth: string | null; activeWeekday: string | null; activeHour: number | null; hours: number[]; dayParts: Array<{ label: string; adverb: string; startHour: number; endHour: number; count: number; percent: number }>; months: number[]; nightRatio: number };
-  popularity: { topTweets: RankedTweet[]; mostLiked: RankedTweet | null; mostRetweeted: RankedTweet | null };
+  popularity: { topTweets: RankedTweet[]; mostLiked: RankedTweet | null; mostRetweeted: RankedTweet | null; mediaTweets: RankedTweet[]; firstTweet: RankedTweet | null };
+  liked: { count: number; topics: Array<{ key: string; label: string; count: number }>; repliesToYou: number; laughShare: number } | null;
   topics: { words: Array<{ value: string; count: number }>; hashtags: Array<{ value: string; count: number }>; emojis: Array<{ value: string; count: number }> };
   social: { distinctPeople: number; topTenShare: number; repliedTo: Array<{ username: string; count: number }> };
   formats: Array<{ type: "text" | "photo" | "video" | "gif" | "quote"; count: number; percent: number }>;
