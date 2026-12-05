@@ -25,6 +25,20 @@ describe("2026 statistics", () => {
     expect(stats.totals).toMatchObject({ tweets: 4, retweets: 1, replies: 1, selfReplies: 1, mainTweets: 1, likes: 12 });
     expect(stats.achievements.longestFlood).toBe(1);
   });
+  it("groups 24-hour activity into four six-hour day parts", () => {
+    const stats = calculateStats([
+      tweet("10", "Fri Jul 10 21:00:00 +0000 2026"),
+      tweet("11", "Sat Jul 11 03:00:00 +0000 2026"),
+      tweet("12", "Sat Jul 11 09:00:00 +0000 2026"),
+      tweet("13", "Sat Jul 11 15:00:00 +0000 2026"),
+    ]);
+    expect(stats.time.dayParts).toEqual([
+      { label: "Gece", adverb: "geceleri", startHour: 0, endHour: 5, count: 1, percent: 0.25 },
+      { label: "Sabah", adverb: "sabahları", startHour: 6, endHour: 11, count: 1, percent: 0.25 },
+      { label: "Öğleden sonra", adverb: "öğleden sonraları", startHour: 12, endHour: 17, count: 1, percent: 0.25 },
+      { label: "Akşam", adverb: "akşamları", startHour: 18, endHour: 23, count: 1, percent: 0.25 },
+    ]);
+  });
   it("keeps only the latest version in an edit group", () => {
     const a = tweet("10", "Sat Jul 11 12:00:00 +0000 2026", { edit_info: { initial: { editTweetIds: ["10", "11"] } }, full_text: "önceki" });
     const b = tweet("11", "Sat Jul 11 12:01:00 +0000 2026", { edit_info: { initial: { editTweetIds: ["10", "11"] } }, full_text: "sonraki" });
@@ -91,7 +105,6 @@ describe("2026 statistics", () => {
   it("treats Turkish letters and their ASCII spelling as the same word", () => {
     const stats = calculateStats([tweet("1", "Sat Jul 11 12:00:00 +0000 2026", { full_text: "cok çok icin için degil guzel dunya ahahahaha" })]);
     expect(stats.topics.words.map((word) => word.value)).toEqual(["dunya", "guzel"]);
-    expect(stats.achievements.laughTweets).toBe(1);
   });
   it("counts night tweets as 00:00-04:59 Istanbul time and builds label-free style lines", () => {
     const items = [

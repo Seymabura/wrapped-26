@@ -8,6 +8,7 @@ import { themes } from "../../lib/theme";
 import { GradientBand } from "./GradientBand";
 import { useAppState } from "../app-state";
 import { getAvailableScreens } from "./story-utils";
+import { classifyGesture } from "./gesture";
 import type { StoryScreen } from "./types";
 
 const DEFAULT_DURATION = 7_000;
@@ -24,7 +25,7 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
   const downPoint = useRef<{ x: number; y: number } | null>(null);
   const holdTimer = useRef<number | null>(null);
   const held = useRef(false);
-  const swipeHandled = useRef(false);
+  const moved = useRef(false);
   const activeIndex = Math.min(index, Math.max(0, availableScreens.length - 1));
   const current = availableScreens[activeIndex];
   const duration = current?.durationMs ?? DEFAULT_DURATION;
@@ -86,32 +87,40 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
   useEffect(() => () => { if (holdTimer.current !== null) window.clearTimeout(holdTimer.current); }, []);
 
   const onPointerDown = (event: PointerEvent<HTMLElement>) => {
-    if ((event.target as HTMLElement).closest("button, a, .story-share-dialog")) return;
+    if ((event.target as HTMLElement).closest("button, a, .story-share-dialog, .story-manual-scroll")) return;
     downPoint.current = { x: event.clientX, y: event.clientY };
     held.current = false;
+    moved.current = false;
     holdTimer.current = window.setTimeout(() => {
       held.current = true;
       setPaused(true);
     }, 250);
   };
 
+  const onPointerMove = (event: PointerEvent<HTMLElement>) => {
+    if (!downPoint.current) return;
+    const distance = Math.hypot(event.clientX - downPoint.current.x, event.clientY - downPoint.current.y);
+    if (distance > 10) {
+      moved.current = true;
+      if (holdTimer.current !== null) {
+        window.clearTimeout(holdTimer.current);
+        holdTimer.current = null;
+      }
+    }
+  };
+
   const onPointerUp = (event: PointerEvent<HTMLElement>) => {
     if (holdTimer.current !== null) window.clearTimeout(holdTimer.current);
     holdTimer.current = null;
     if (!downPoint.current) return;
-    const swipeDistance = event.clientY - downPoint.current.y;
     const target = event.target as HTMLElement;
+    const start = downPoint.current;
     downPoint.current = null;
-    if (target.closest(".story-manual-scroll") && Math.abs(swipeDistance) > 16) return;
-    if (swipeDistance > 80) {
-      swipeHandled.current = true;
-      exitToHome();
-      return;
-    }
-    if (held.current) return;
     if (target.closest("button, a, .story-share-dialog")) return;
-    if (event.clientX < window.innerWidth / 2) previous();
-    else next();
+    const action = classifyGesture({ start, end: { x: event.clientX, y: event.clientY }, viewportWidth: window.innerWidth, manualScroll: Boolean(target.closest(".story-manual-scroll")), held: held.current, moved: moved.current });
+    moved.current = false;
+    if (action === "previous") previous();
+    if (action === "next") next();
   };
 
   if (!stats) return <main className="grid min-h-dvh place-items-center bg-[#2B1420] text-[#FCE6EE]" aria-live="polite"><p>Hikâyen hazırlanıyor…</p></main>;
@@ -126,9 +135,9 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
     className={"story-surround relative grid min-h-dvh place-items-center overflow-hidden" + (shareDialogOpen ? " story-share-mode" : "")}
     style={{ "--story-background": theme.background, "--story-text": theme.text, "--story-accent": theme.accent, "--story-muted": theme.muted } as React.CSSProperties}
     onPointerDown={onPointerDown}
+    onPointerMove={onPointerMove}
     onPointerUp={onPointerUp}
-    onPointerCancel={() => { if (holdTimer.current !== null) window.clearTimeout(holdTimer.current); downPoint.current = null; }}
-    onClick={(event) => { if (swipeHandled.current) { swipeHandled.current = false; event.preventDefault(); } }}
+    onPointerCancel={() => { if (holdTimer.current !== null) window.clearTimeout(holdTimer.current); holdTimer.current = null; downPoint.current = null; held.current = false; moved.current = false; }}
   >
     <section data-dark={theme.background === "#2B1420" || undefined} className="story-stage relative isolate flex h-dvh w-full max-w-[34rem] flex-col overflow-hidden px-6 pb-7 pt-5 transition-colors duration-500 sm:my-4 sm:h-[min(100dvh-2rem,920px)] sm:rounded-[28px] sm:px-8" style={{ "--story-background": theme.background, "--story-text": theme.text, "--story-accent": theme.accent, "--story-muted": theme.muted, color: theme.text } as React.CSSProperties} aria-label={`Wrapped'26 hikâyesi, ${activeIndex + 1}. ekran, toplam ${availableScreens.length} ekran`}>
       <div className="relative z-30 flex items-center gap-1.5" role="progressbar" aria-label="Hikâye ilerlemesi" aria-valuemin={1} aria-valuemax={availableScreens.length} aria-valuenow={activeIndex + 1} aria-valuetext={`${activeIndex + 1} / ${availableScreens.length}${current.manualAdvance ? ", bu ekranda bekliyor" : ""}`}>
@@ -151,14 +160,14 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
 
       <div className="relative z-10 flex min-h-0 flex-1 items-center py-8" aria-live="polite" aria-atomic="true">
         <AnimatePresence mode="wait" initial={false}>
-          <motion.article key={current.id} className="story-content w-full" initial={{ opacity: 0, y: reducedMotion ? 0 : 10, scale: 1, filter: reducedMotion ? "blur(0px)" : "blur(8px)" }} animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }} exit={{ opacity: 0, y: reducedMotion ? 0 : -6, scale: 1, filter: reducedMotion ? "blur(0px)" : "blur(6px)" }} transition={{ duration: reducedMotion ? 0.16 : 0.48, ease: "easeOut" }}>
+          <motion.article key={current.id} className={"story-content w-full" + (current.id === "summary" ? " summary-story-content" : "")} initial={{ opacity: 0, y: reducedMotion ? 0 : 10, scale: 1, filter: reducedMotion ? "blur(0px)" : "blur(8px)" }} animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }} exit={{ opacity: 0, y: reducedMotion ? 0 : -6, scale: 1, filter: reducedMotion ? "blur(0px)" : "blur(6px)" }} transition={{ duration: reducedMotion ? 0.16 : 0.48, ease: "easeOut" }}>
             {current.render({ stats, archive: archive!, username, index: activeIndex, total: availableScreens.length, onRestart: restart, onExit: exitToHome, onPause: pause, onResume: resume })}
           </motion.article>
         </AnimatePresence>
       </div>
 
       {paused && <div className="absolute inset-0 z-20 grid place-items-center bg-black/15 backdrop-blur-[2px]" aria-live="polite"><p className="rounded-full border border-current/50 px-5 py-2 text-sm font-bold">Duraklatıldı</p></div>}
-      <p className="relative z-30 mt-auto text-center text-xs font-medium opacity-70">{current.manualAdvance ? "Bitince dokun" : "Dokun · ileri"}</p>
+      {(current.manualAdvance || activeIndex < 2) && <p className="relative z-30 mt-auto text-center text-xs font-medium opacity-70">{current.manualAdvance ? "Bitince dokun" : "Dokun · ileri"}</p>}
     </section>
   </main>;
 }

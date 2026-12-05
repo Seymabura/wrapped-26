@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type DragEvent } from "react";
 import Link from "next/link";
-import { Check, FileText, LoaderCircle, LockKeyhole, ShieldCheck, Upload, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Check, FileText, LoaderCircle, LockKeyhole, ShieldCheck, Upload } from "lucide-react";
 import { useAppState } from "../components/app-state";
 import { isAcceptedArchiveFileName } from "../lib/parse";
 import { parseFilesInWorker } from "../lib/worker-client";
@@ -21,7 +22,8 @@ const steps = [
 ];
 
 export default function Home() {
-  const { archive, username, stats, setArchive, setUsername, clearData } = useAppState();
+  const router = useRouter();
+  const { archive, username, setArchive, setUsername, clearData } = useAppState();
   const [status, setStatus] = useState<UploadStatus>("idle");
   const [error, setError] = useState("");
   const [progress, setProgress] = useState(0);
@@ -92,10 +94,6 @@ export default function Home() {
     if (filesInput.current) filesInput.current.value = "";
   };
 
-  const finishUsername = () => {
-    if (usernameDraft.trim()) setUsername(usernameDraft);
-  };
-
   const onDrop = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     setDragging(false);
@@ -130,26 +128,19 @@ export default function Home() {
             </div>
             <span className="tabular-numbers mt-2 text-xs text-[#2B1420]/65">%{progress}</span>
           </div> : status === "ready" ? <div className="min-h-[210px]" aria-live="polite">
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#2B1420]/15 pb-4">
-              <div className="flex items-start gap-3"><Check size={20} className="mt-1" aria-hidden="true" /><div><h2 className="text-xl font-medium">Arşivin hazır.</h2><p className="mt-1 text-sm text-[#2B1420]/65">Analiz bu sekmenin belleğinde.</p></div></div>
-              <button type="button" onClick={reset} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#2B1420]/25 px-4 text-sm font-medium transition hover:bg-white/60" aria-label="Yüklenen verileri sil ve başa dön"><X size={15} aria-hidden="true" /> Verileri sil</button>
+            <div className="flex flex-col items-center gap-5 py-8 text-center">
+              <div className="flex items-center gap-3"><Check size={20} aria-hidden="true" /><h2 className="text-xl font-medium">Arşivin hazır.</h2></div>
+              <p className="text-base text-[#2B1420]/75">Yılın seni bekliyor.</p>
+              {!hasAccountName ? <form className="w-full max-w-sm" onSubmit={(event) => { event.preventDefault(); if (usernameDraft.trim()) { setUsername(usernameDraft); router.push("/wrapped"); } }}>
+                <label htmlFor="username" className="sr-only">Kullanıcı adın</label>
+                <div className="mb-3 flex gap-2 text-left">
+                  <span className="flex h-11 items-center rounded-lg border border-[#2B1420]/20 px-3 text-sm">@</span>
+                  <input id="username" value={usernameDraft} onChange={(event) => setUsernameDraft(event.target.value.replace(/^@/, ""))} autoComplete="off" spellCheck={false} placeholder="kullaniciadi" className="min-w-0 flex-1 rounded-lg border border-[#2B1420]/20 bg-white/70 px-3 text-base outline-none placeholder:text-[#2B1420]/45 focus:border-[#D93B73]" />
+                </div>
+                <button type="submit" disabled={!usernameDraft.trim()} className="inline-flex min-h-14 w-full items-center justify-center rounded-full bg-[#2B1420] px-6 text-base font-semibold text-[#FCE6EE] transition hover:bg-[#3D202D] disabled:cursor-not-allowed disabled:opacity-50">Wrapped&apos;ını aç</button>
+              </form> : <Link href="/wrapped" className="inline-flex min-h-14 w-full max-w-sm items-center justify-center rounded-full bg-[#2B1420] px-6 text-base font-semibold text-[#FCE6EE] transition hover:bg-[#3D202D]">Wrapped&apos;ını aç</Link>}
+              <button type="button" onClick={reset} className="text-sm text-[#2B1420]/65 underline underline-offset-4">Verileri sil</button>
             </div>
-            {!hasAccountName ? <div className="mt-5 max-w-xl">
-              <label htmlFor="username" className="text-base font-medium">Kullanıcı adını yaz</label>
-              <p className="mt-1 text-sm leading-5 text-[#2B1420]/70">account.js yoksa kendi yanıtlarını ayırmak için @kullanıcı adını ekle.</p>
-              <div className="mt-3 flex gap-2">
-                <span className="flex h-11 items-center rounded-lg border border-[#2B1420]/20 px-3 text-sm">@</span>
-                <input id="username" value={usernameDraft} onChange={(event) => setUsernameDraft(event.target.value.replace(/^@/, ""))} onKeyDown={(event) => { if (event.key === "Enter") finishUsername(); }} autoComplete="off" spellCheck={false} placeholder="kullaniciadi" className="min-w-0 flex-1 rounded-lg border border-[#2B1420]/20 bg-white/70 px-3 text-base outline-none placeholder:text-[#2B1420]/45 focus:border-[#D93B73]" />
-                <button type="button" onClick={finishUsername} disabled={!usernameDraft.trim()} className="min-h-11 rounded-full bg-[#2B1420] px-5 text-sm font-medium text-[#FCE6EE] disabled:cursor-not-allowed disabled:opacity-50">Tamam</button>
-              </div>
-            </div> : <div className="mt-6 grid gap-4 sm:grid-cols-3">
-              <div><p className="text-xs text-[#2B1420]/65">Tweet</p><p className="serif-type mt-1 text-3xl">{stats?.totals.tweets.toLocaleString("tr-TR") ?? "—"}</p></div>
-              <div><p className="text-xs text-[#2B1420]/65">Yanıt verilen kişi</p><p className="serif-type mt-1 text-3xl">{stats?.social.distinctPeople.toLocaleString("tr-TR") ?? "—"}</p></div>
-              <div><p className="text-xs text-[#2B1420]/65">Aktif gün</p><p className="serif-type mt-1 text-3xl">{stats?.time.activeDays.toLocaleString("tr-TR") ?? "—"}</p></div>
-              <Link href="/wrapped" className="inline-flex min-h-11 w-fit items-center rounded-full bg-[#2B1420] px-5 py-2 text-sm font-medium text-[#FCE6EE] transition hover:bg-[#D93B73]">Hikâyeyi aç</Link>
-              {stats?.totals.tweets === 0 && <p className="sm:col-span-3 border-t border-[#2B1420]/15 pt-4 text-base">2026’da tweet yok. Bu da başlı başına bir yıl özeti.</p>}
-            </div>}
-            <p className="mt-5 text-xs text-[#2B1420]/60">{archive?.filesRead.length ?? 0} dosya okundu.</p>
           </div> : <div className="flex min-h-[210px] flex-col items-center justify-center text-center">
             <Upload size={24} strokeWidth={1.5} aria-hidden="true" />
             <p className="mt-4 w-full text-center text-base font-medium">tweets.js, account.js ve like.js dosyalarını buraya bırak</p>

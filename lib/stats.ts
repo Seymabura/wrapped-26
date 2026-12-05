@@ -70,7 +70,6 @@ export function foldTr(value: string): string {
 
 const FOLDED_STOPWORDS = new Set([...STOPWORDS, ...ENGLISH_STOPWORDS].map(foldTr));
 const LAUGH_ONLY = /^[ah]{5,}$/;
-const LAUGH_IN_TEXT = /ahah|haha|\bxd+\b/;
 const FIRST_DAY = "2026-01-01";
 
 function tokenize(text: string): Array<{ key: string; shown: string }> {
@@ -153,6 +152,17 @@ export function calculateStats(input: ArchiveTweet[], settings: StatsSettings = 
   const nightRatio = activeCount ? nightCount / activeCount : 0;
   const monthTop = monthCounts.indexOf(Math.max(0, ...monthCounts));
   const hourTop = hours.indexOf(Math.max(0, ...hours));
+  const dayPartRanges = [
+    { label: "Gece", adverb: "geceleri", startHour: 0, endHour: 5 },
+    { label: "Sabah", adverb: "sabahları", startHour: 6, endHour: 11 },
+    { label: "Öğleden sonra", adverb: "öğleden sonraları", startHour: 12, endHour: 17 },
+    { label: "Akşam", adverb: "akşamları", startHour: 18, endHour: 23 },
+  ];
+  const timedTweetCount = hours.reduce((sum, count) => sum + count, 0);
+  const dayParts = dayPartRanges.map((part) => {
+    const count = hours.slice(part.startHour, part.endHour + 1).reduce((sum, hourCount) => sum + hourCount, 0);
+    return { ...part, count, percent: timedTweetCount ? count / timedTweetCount : 0 };
+  });
 
   // Etkileşim ortalamaları yalnızca yanıtsız tweetleri kapsar.
   const totalLikes = nonRetweets.reduce((sum, tweet) => sum + tweet.favoriteCount, 0);
@@ -165,7 +175,6 @@ export function calculateStats(input: ArchiveTweet[], settings: StatsSettings = 
 
   // Konular: kelimeler Türkçe karakterden bağımsız sayılır, en sık yazım gösterilir.
   const wordCounts = new Map<string, number>(), wordVariants = new Map<string, Map<string, number>>(), hashtags = new Map<string, number>();
-  let laughTweets = 0;
   for (const tweet of nonRetweets) {
     for (const { key, shown } of tokenize(tweet.text)) {
       wordCounts.set(key, (wordCounts.get(key) ?? 0) + 1);
@@ -177,7 +186,6 @@ export function calculateStats(input: ArchiveTweet[], settings: StatsSettings = 
       const key = hashtag.toLocaleLowerCase("tr-TR");
       hashtags.set(key, (hashtags.get(key) ?? 0) + 1);
     }
-    if (LAUGH_IN_TEXT.test(foldTr(tweet.text))) laughTweets++;
   }
   const words = rank(wordCounts, 15).map(({ value, count }) => {
     const shown = [...(wordVariants.get(value) ?? [])].sort((a, b) => b[1] - a[1])[0]?.[0] ?? value;
@@ -214,16 +222,16 @@ export function calculateStats(input: ArchiveTweet[], settings: StatsSettings = 
     const date = snowflakeDate(like.tweetId);
     return count + (date && istanbulParts(date)?.year === 2026 ? 1 : 0);
   }, 0) : null;
-  const mood = analyzeMood(nonRetweets.map((tweet) => ({ text: tweet.text, likes: tweet.favoriteCount, month: (istanbulParts(new Date(tweet.createdAt))?.month ?? 1) - 1, isReply: Boolean(tweet.replyToStatusId), id: tweet.id, date: tweet.createdAt })));
+  const mood = analyzeMood(nonRetweets.map((tweet) => ({ text: tweet.text })));
   const style = buildStyle({ nonRetweets: nonRetweets.length, replies: otherReplies.length + selfReplies.length, mainTweets: mainTweets.length, averageLikes, nightRatio });
   return {
     totals: { tweets: yearTweets.length, mainTweets: mainTweets.length, replies: otherReplies.length, selfReplies: selfReplies.length, retweets: retweets.length, likes: totalLikes, mainLikes, retweetsReceived: nonRetweets.reduce((sum, tweet) => sum + tweet.retweetCount, 0), averageLikes, averageRetweets },
-    time: { activeDays: activeDays.size, elapsedDays, onlyRetweetDays, inactiveDays, longestStreak, longestBreak, activeMonth: monthCounts.some(Boolean) ? MONTHS[monthTop] : null, activeWeekday: rank(weekdayCounts, 1)[0]?.value ?? null, activeHour: activeCount ? hourTop : null, hours, months: monthCounts, nightRatio },
+    time: { activeDays: activeDays.size, elapsedDays, onlyRetweetDays, inactiveDays, longestStreak, longestBreak, activeMonth: monthCounts.some(Boolean) ? MONTHS[monthTop] : null, activeWeekday: rank(weekdayCounts, 1)[0]?.value ?? null, activeHour: activeCount ? hourTop : null, hours, dayParts, months: monthCounts, nightRatio },
     popularity: { topTweets, mostLiked: topTweets[0] ?? null, mostRetweeted: [...rankedTweets].sort((a, b) => b.retweets - a.retweets)[0] ?? null },
     topics: { words, hashtags: rank(hashtags, 10), emojis: countEmojis(nonRetweets.map((tweet) => tweet.text)) },
     social: { distinctPeople: people.size, topTenShare, repliedTo },
     formats: formatRows,
-    achievements: { longestFlood: longestFloodRun(yearTweets, settings.username, settings.accountId), likedTweets, laughTweets },
+    achievements: { longestFlood: longestFloodRun(yearTweets, settings.username, settings.accountId), likedTweets },
     views: viewValues.length ? viewValues.reduce((sum, value) => sum + value, 0) : null,
     style,
     mood,

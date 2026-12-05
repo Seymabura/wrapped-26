@@ -8,17 +8,12 @@ import { StoryWordReveal } from "./StoryWordReveal";
 import { ShareCard } from "./ShareCard";
 import { activityCopy, nightCopy } from "../../lib/copy";
 import type { ArchiveTweet, WrappedStats } from "../../lib/types";
-import type { MoodExample } from "../../lib/mood";
 import type { StoryScreenContext } from "./types";
 
 const number = (value: number) => value.toLocaleString("tr-TR");
 const percent = (value: number) => "%" + Math.round(value * 100);
 const shortMonths = ["O", "Ş", "M", "N", "M", "H", "T", "A", "E", "E", "K", "A"];
 const monthNames = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
-const locative = (m: number) => {
-  const map: Record<string, string> = { Ocak: "Ocak'ta", Şubat: "Şubat'ta", Mart: "Mart'ta", Nisan: "Nisan'da", Mayıs: "Mayıs'ta", Haziran: "Haziran'da", Temmuz: "Temmuz'da", Ağustos: "Ağustos'ta", Eylül: "Eylül'de", Ekim: "Ekim'de", Kasım: "Kasım'da", Aralık: "Aralık'ta" };
-  return map[monthNames[m]];
-};
 const monthOf = (date: string) => {
   const d = new Date(date);
   return Number.isNaN(d.getTime()) ? null : Number(new Intl.DateTimeFormat("en", { timeZone: "Europe/Istanbul", month: "numeric" }).format(d)) - 1;
@@ -41,21 +36,13 @@ function Rows({ children, label }: { children: React.ReactNode; label: string })
   return <ol className="mt-6" aria-label={label}>{children}</ol>;
 }
 
-function Row({ index, title, meta, side, delay = 0 }: { index: number; title: React.ReactNode; meta?: React.ReactNode; side?: React.ReactNode; delay?: number }) {
+function Row({ index, title, meta, side, delay = 0, highlight = false }: { index: number; title: React.ReactNode; meta?: React.ReactNode; side?: React.ReactNode; delay?: number; highlight?: boolean }) {
   const reducedMotion = useReducedMotion();
   return <motion.li className="rank-row" initial={reducedMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: reducedMotion ? 0 : 0.25 + delay * 0.08, ease: [0.2, 0.8, 0.2, 1] }}>
     <span className="rank-num">{index}</span>
-    <div className="min-w-0"><p className="rank-title">{title}</p>{meta && <p className="rank-meta">{meta}</p>}</div>
-    {side ? <span className="text-sm tabular-nums" style={{ color: "var(--story-muted)" }}>{side}</span> : <span />}
+    <div className="min-w-0"><p className="rank-title" style={highlight ? { color: "var(--story-accent)" } : undefined}>{title}</p>{meta && <p className="rank-meta">{meta}</p>}</div>
+    {side ? <span className="text-sm tabular-nums" style={{ color: highlight ? "var(--story-accent)" : "var(--story-muted)" }}>{side}</span> : <span />}
   </motion.li>;
-}
-
-function Quote({ tweet, label }: { tweet: MoodExample; label: string }) {
-  const m = monthOf(tweet.date);
-  return <figure className="quote-card mt-6">
-    <blockquote className="text-[1.3rem] font-medium leading-snug tracking-[-0.015em]">{excerpt(tweet.text, 200)}</blockquote>
-    <figcaption className="mt-3 text-sm" style={{ color: "var(--story-muted)" }}>{label} · {number(tweet.likes)} beğeni{m !== null ? " · " + monthNames[m] : ""}</figcaption>
-  </figure>;
 }
 
 function ActivityCalendar({ archive }: { archive: ArchiveTweet[] }) {
@@ -96,57 +83,43 @@ function MonthDots({ counts, top, low }: { counts: number[]; top: number; low: n
   </div>;
 }
 
-function ToneLine({ tones }: { tones: Array<number | null> }) {
-  const reducedMotion = useReducedMotion();
-  const pts = tones.map((v, i) => (v === null ? null : { x: 10 + i * (300 / 11), v })).filter(Boolean) as Array<{ x: number; v: number }>;
-  if (pts.length < 3) return null;
-  const min = Math.min(...pts.map((p) => p.v)), max = Math.max(...pts.map((p) => p.v)), span = max - min || 1;
-  const y = (v: number) => 70 - ((v - min) / span) * 56;
-  const d = pts.map((p, i) => (i ? "L" : "M") + p.x.toFixed(1) + " " + y(p.v).toFixed(1)).join(" ");
-  const best = pts.reduce((a, b) => (b.v > a.v ? b : a)), worst = pts.reduce((a, b) => (b.v < a.v ? b : a));
-  return <svg viewBox="0 0 320 96" className="mt-7 w-full overflow-visible" role="img" aria-label="Aylara göre ruh hâli çizgisi">
-    <motion.path d={d} fill="none" stroke="var(--story-accent)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" initial={reducedMotion ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.2, ease: "easeInOut", delay: 0.3 }} />
-    <circle cx={best.x} cy={y(best.v)} r="5" fill="var(--story-accent)" />
-    <circle cx={worst.x} cy={y(worst.v)} r="5" fill="var(--story-background)" stroke="currentColor" strokeWidth="1.5" />
-    {shortMonths.map((m, i) => <text key={i} x={10 + i * (300 / 11)} y="92" textAnchor="middle" fontSize="10" fill="currentColor" opacity=".6">{m}</text>)}
-  </svg>;
-}
-
-function SummarySlide({ stats, username, onRestart, onExit, onPause, onResume }: StoryScreenContext) {
+function SummarySlide({ stats, username, onRestart, onPause, onResume }: StoryScreenContext) {
   const [sharing, setSharing] = useState(false);
-  const mood = stats.mood;
+  const reducedMotion = useReducedMotion();
+  const posterVariants = { hidden: {}, show: { transition: { staggerChildren: reducedMotion ? 0 : 0.06 } } };
+  const itemVariants = { hidden: { opacity: 0, y: reducedMotion ? 0 : 12 }, show: { opacity: 1, y: 0, transition: { duration: reducedMotion ? 0 : 0.35, ease: "easeOut" as const } } };
+  const topics = stats.mood.topics.slice(0, 5);
+  const people = stats.social.repliedTo.slice(0, 5);
   if (sharing) return <div className="story-share-dialog" role="dialog" aria-modal="true" aria-labelledby="share-dialog-title">
     <div className="story-share-dialog-inner">
       <div className="flex items-center justify-between gap-3"><h2 id="share-dialog-title" className="display-type text-2xl">Paylaşım kartın</h2><button type="button" onClick={() => { setSharing(false); onResume(); }} className="story-control" aria-label="Paylaşım kartını kapat"><X size={20} aria-hidden="true" /></button></div>
       <ShareCard stats={stats} username={username} />
     </div>
   </div>;
-  const cells: Array<[string, string]> = [
-    ["Tweet", number(stats.totals.tweets)],
-    ["Aldığın beğeni", number(stats.totals.likes)],
-    ["Gece tweet'leri", percent(stats.time.nightRatio)],
-    ["Konuştuğun kişi", number(stats.social.distinctPeople)],
-  ];
-  const extras: Array<[string, string]> = [];
-  if (mood.obsession) extras.push(["Yılın konusu", mood.obsession.label]);
-  if (mood.loveMonth !== null) extras.push(["Flört mevsimi", monthNames[mood.loveMonth]]);
-  if (mood.feelings[0]) extras.push(["Baskın duygun", mood.feelings[0].label]);
-  if (stats.time.activeMonth) extras.push(["En hareketli ay", stats.time.activeMonth]);
-  return <div>
-    <p className="wordmark text-lg">Wrapped&apos;26{username ? <span className="font-normal opacity-70"> · @{username}</span> : null}</p>
-    <Title className="mt-2">Senin yılın.</Title>
-    <dl className="mt-6 grid grid-cols-2 gap-x-5 gap-y-5">
-      {cells.map(([k, v]) => <div key={k}><dt className="text-sm" style={{ color: "var(--story-muted)" }}>{k}</dt><dd className="serif-type mt-0.5 text-[2.4rem] leading-none">{v}</dd></div>)}
-    </dl>
-    <dl className="mt-6 border-t border-current/15">
-      {extras.map(([k, v]) => <div key={k} className="flex items-baseline justify-between gap-4 border-b border-current/15 py-2.5"><dt className="text-sm" style={{ color: "var(--story-muted)" }}>{k}</dt><dd className="text-right text-lg font-semibold">{v}</dd></div>)}
-    </dl>
-    <div className="mt-6 flex flex-wrap gap-2.5">
-      <button type="button" onClick={() => { onPause(); setSharing(true); }} className="min-h-12 rounded-full bg-[#FCEDEF] px-5 text-sm font-semibold text-[#2B1420]">Yılını paylaş</button>
-      <button type="button" onClick={onRestart} className="min-h-12 rounded-full border border-current/30 px-5 text-sm font-medium">Baştan izle</button>
-      <button type="button" onClick={onExit} className="min-h-12 rounded-full px-4 text-sm font-medium underline underline-offset-4">Ana sayfa</button>
-    </div>
-  </div>;
+  const ranked = (items: Array<{ label: string }>) => <motion.ol variants={posterVariants} className="mt-2 space-y-0.5">{items.length ? items.map((item, index) => <motion.li variants={itemVariants} key={item.label} className="rank-row summary-rank-row"><span className="rank-num">{index + 1}</span><span className="rank-title truncate">{item.label}</span></motion.li>) : <motion.li variants={itemVariants} className="rank-title text-sm opacity-60">—</motion.li>}</motion.ol>;
+  const bestHour = stats.time.activeHour === null ? "—" : `${String(stats.time.activeHour).padStart(2, "0")}:00`;
+  return <motion.div className="summary-poster relative z-10 flex h-full min-h-0 w-full flex-col justify-between" variants={posterVariants} initial={reducedMotion ? false : "hidden"} animate="show">
+    <motion.header variants={itemVariants} className="flex items-center justify-between gap-2">
+      <p className="wordmark text-base tracking-[.035em]">Wrapped&apos;26</p>
+      <p className="max-w-[48%] truncate text-xs" style={{ color: "var(--story-muted)" }}>{username ? "@" + username.replace(/^@/, "") : "2026"}</p>
+    </motion.header>
+    <motion.h2 variants={itemVariants} className="story-title text-[clamp(1.8rem,7vw,2.4rem)]">Senin yılın.</motion.h2>
+    <motion.div variants={posterVariants} className="grid grid-cols-2 gap-3">
+      <motion.div variants={itemVariants} className="min-w-0"><p className="serif-type summary-number truncate">{number(stats.totals.tweets)}</p><p className="text-xs" style={{ color: "var(--story-muted)" }}>tweet</p></motion.div>
+      <motion.div variants={itemVariants} className="min-w-0"><p className="serif-type summary-number truncate">{number(stats.totals.likes)}</p><p className="text-xs" style={{ color: "var(--story-muted)" }}>beğeni</p></motion.div>
+    </motion.div>
+    <motion.div variants={posterVariants} className="grid grid-cols-2 gap-3">
+      <motion.section variants={itemVariants} className="min-w-0" aria-label="En çok konuştukların"><h3 className="summary-label">En çok konuştukların</h3>{ranked(topics.map((topic) => ({ label: topic.label })))}</motion.section>
+      <motion.section variants={itemVariants} className="min-w-0" aria-label="En çok yanıt verdiklerin"><h3 className="summary-label">En çok yanıt verdiklerin</h3>{ranked(people.map((person) => ({ label: "@" + person.username })))}</motion.section>
+    </motion.div>
+    <motion.dl variants={posterVariants} className="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-current/20 pt-3">
+      {[["En yoğun saat", bestHour], ["En hareketli ay", stats.time.activeMonth ?? "—"], ["Gece tweet'i", percent(stats.time.nightRatio)], ["En uzun seri", `${number(stats.time.longestStreak.days)} gün`]].map(([label, value]) => <motion.div variants={itemVariants} key={label}><dt className="summary-label">{label}</dt><dd className="summary-value">{value}</dd></motion.div>)}
+    </motion.dl>
+    <motion.div variants={posterVariants} className="flex gap-2">
+      <button type="button" onClick={() => { onPause(); setSharing(true); }} className="min-h-11 flex-1 rounded-full bg-[#FCE6EE] px-3 text-sm font-semibold text-[#2B1420]">Yılını paylaş</button>
+      <button type="button" onClick={onRestart} className="min-h-11 flex-1 rounded-full border border-current/35 px-3 text-sm font-semibold">Baştan izle</button>
+    </motion.div>
+  </motion.div>;
 }
 
 export const storySlides = [
@@ -154,7 +127,7 @@ export const storySlides = [
     id: "opening", theme: "blushTop" as const, durationMs: 5_000,
     render: ({ username }: StoryScreenContext) => <div className="pt-24">
       <p className="story-kicker">{username ? "@" + username : "2026"}</p>
-      <h1 className="mt-2 text-[clamp(3.6rem,17vw,6.2rem)] font-bold leading-[.86] tracking-[-0.06em]" style={{ fontVariationSettings: '"wdth" 75' }}><StoryWordReveal text="Wrapped'26" /></h1>
+      <h1 className="mt-2 text-[clamp(3.6rem,17vw,6.2rem)] font-bold leading-[.86] tracking-[-0.025em]" style={{ fontVariationSettings: '"wdth" 75' }}><StoryWordReveal text="Wrapped'26" /></h1>
       <p className="mt-5 max-w-[24ch] text-xl leading-snug">Bir yılın tweet&apos;leri, tek hikâyede.</p>
     </div>,
   },
@@ -200,8 +173,12 @@ export const storySlides = [
     isAvailable: (s: WrappedStats) => s.time.activeHour !== null,
     render: ({ stats }: StoryScreenContext) => <div>
       <Kicker>Saatler</Kicker>
-      <Title className="mt-2">{`En çok ${String(stats.time.activeHour).padStart(2, "0")}:00 civarı yazdın.`}</Title>
+      <Title className="mt-2">{`En çok ${[...stats.time.dayParts].sort((a, b) => b.count - a.count)[0]?.adverb} yazdın.`}</Title>
+      <p className="mt-2 text-sm" style={{ color: "var(--story-muted)" }}>En yoğun saatin {String(stats.time.activeHour).padStart(2, "0")}:00.</p>
       <HourDial hours={stats.time.hours} activeHour={stats.time.activeHour!} />
+      <Rows label="Günün saat dilimlerine göre tweet sayıları">
+        {[...stats.time.dayParts].sort((a, b) => b.count - a.count).map((part, i) => <Row key={part.label} index={i + 1} delay={i} title={part.label} meta={`${number(part.count)} tweet`} side={percent(part.percent)} highlight={i === 0} />)}
+      </Rows>
       <p className="mx-auto max-w-[32ch] text-center text-base">{nightCopy(stats.time.nightRatio)} Tweet&apos;lerinin <b>{percent(stats.time.nightRatio)}</b>&apos;i gece 00–05 arası.</p>
     </div>,
   },
@@ -250,58 +227,10 @@ export const storySlides = [
     render: ({ stats }: StoryScreenContext) => <div>
       <Title>En çok konuştukların</Title>
       <Rows label="En çok konuştuğun konular">
-        {stats.mood.topics.slice(0, 5).map((t, i) => <Row key={t.key} index={i + 1} delay={i} title={t.label} meta={`${number(t.count)} tweet${t.peakMonth !== null ? " · en çok " + locative(t.peakMonth) : ""}`} />)}
+        {stats.mood.topics.slice(0, 5).map((t, i) => <Row key={t.key} index={i + 1} delay={i} title={t.label} meta={`${number(t.count)} tweet`} side={percent(t.share)} />)}
       </Rows>
       <p className="mt-4 text-sm" style={{ color: "var(--story-muted)" }}>Konular tweet&apos;lerindeki kelimelerden tahmin edildi.</p>
     </div>,
-  },
-  {
-    id: "feelings", theme: "stoneLow" as const,
-    isAvailable: (s: WrappedStats) => s.mood.feelings.length >= 2,
-    render: ({ stats }: StoryScreenContext) => {
-      const tones = stats.mood.monthlyTone;
-      const valid = tones.map((v, i) => [v, i] as const).filter(([v]) => v !== null) as Array<readonly [number, number]>;
-      const best = valid.length ? valid.reduce((a, b) => (b[0] > a[0] ? b : a))[1] : null;
-      return <div>
-        <Kicker>Ruh hâlin</Kicker>
-        <Title className="mt-2">{best !== null ? `En neşeli ayın ${monthNames[best]}.` : "Yılın duyguları."}</Title>
-        <ToneLine tones={tones} />
-        <Rows label="Tweet'lerindeki duygular">
-          {stats.mood.feelings.slice(0, 4).map((f, i) => <Row key={f.key} index={i + 1} delay={i} title={f.label} side={`${number(f.count)}`} />)}
-        </Rows>
-      </div>;
-    },
-  },
-  {
-    id: "funniest", theme: "blushTop" as const,
-    isAvailable: (s: WrappedStats) => Boolean(s.mood.funniest),
-    render: ({ stats }: StoryScreenContext) => <div className="pt-14">
-      <Kicker>{`${number(stats.mood.feelings.find((f) => f.key === "laugh")?.count ?? 0)} tweet'inde güldün`}</Kicker>
-      <Title className="mt-2">En komik hâlin</Title>
-      <Quote tweet={stats.mood.funniest!} label="En çok beğenilen kahkahan" />
-    </div>,
-  },
-  {
-    id: "dramatic", theme: "stone" as const,
-    isAvailable: (s: WrappedStats) => Boolean(s.mood.dramatic),
-    render: ({ stats }: StoryScreenContext) => <div>
-      <Kicker>Biraz drama</Kicker>
-      <Title className="mt-2">Yılın en dramatik anı</Title>
-      <Quote tweet={stats.mood.dramatic!} label="Dram puanı en yüksek tweet" />
-    </div>,
-  },
-  {
-    id: "love-season", theme: "blush" as const,
-    isAvailable: (s: WrappedStats) => s.mood.loveMonth !== null,
-    render: ({ stats }: StoryScreenContext) => {
-      const love = stats.mood.topics.find((t) => t.key === "love");
-      return <div>
-        <Kicker>Flört mevsimi</Kicker>
-        <p className="story-number mt-3">{monthNames[stats.mood.loveMonth!]}</p>
-        <Title className="mt-3">aşk ve flört en çok gündemindeydi.</Title>
-        {love && <p className="mt-4 text-base" style={{ color: "var(--story-muted)" }}>Yıl boyunca {number(love.count)} tweet&apos;inde crush, flört ya da sevgili geçti.</p>}
-      </div>;
-    },
   },
   {
     id: "words", theme: "peach" as const,
