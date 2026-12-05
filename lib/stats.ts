@@ -123,7 +123,7 @@ export function calculateStats(input: ArchiveTweet[], settings: StatsSettings = 
   const otherReplies = nonRetweets.filter((tweet) => tweet.replyToStatusId && !isSelfReply(tweet));
   const mainTweets = nonRetweets.filter((tweet) => !tweet.replyToStatusId);
 
-  // Zaman: tweet ve cevaplar (RT hariç). RT günleri ayrıca sayılır.
+  // Zaman: tweetler ve yanıtlar (RT hariç). RT günleri ayrıca sayılır.
   const hours = Array(24).fill(0) as number[];
   const monthCounts = Array(12).fill(0) as number[];
   const weekdayCounts = new Map<string, number>();
@@ -153,7 +153,7 @@ export function calculateStats(input: ArchiveTweet[], settings: StatsSettings = 
   const monthTop = monthCounts.indexOf(Math.max(0, ...monthCounts));
   const hourTop = hours.indexOf(Math.max(0, ...hours));
 
-  // Etkileşim: ortalamalar sadece ana tweetlerden.
+  // Etkileşim ortalamaları yalnızca yanıtsız tweetleri kapsar.
   const totalLikes = nonRetweets.reduce((sum, tweet) => sum + tweet.favoriteCount, 0);
   const mainLikes = mainTweets.reduce((sum, tweet) => sum + tweet.favoriteCount, 0);
   const mainRetweets = mainTweets.reduce((sum, tweet) => sum + tweet.retweetCount, 0);
@@ -183,7 +183,7 @@ export function calculateStats(input: ArchiveTweet[], settings: StatsSettings = 
     return { value: shown, count };
   });
 
-  // Sosyal çevre: cevap verdiğin kişiler (cevap başındaki otomatik @etiketler ment sayılmaz).
+  // Yanıt verilen kişiler; yanıt başındaki otomatik @etiketler ayrıca sayılmaz.
   const people = new Map<string, { name?: string; count: number }>();
   for (const tweet of otherReplies) {
     const key = tweet.replyToUserId ?? tweet.replyToScreenName?.toLocaleLowerCase("tr-TR");
@@ -195,8 +195,9 @@ export function calculateStats(input: ArchiveTweet[], settings: StatsSettings = 
   }
   const rankedPeople = [...people.values()].sort((a, b) => b.count - a.count);
   const repliesToOthers = rankedPeople.reduce((sum, person) => sum + person.count, 0);
-  const topFiveShare = repliesToOthers ? rankedPeople.slice(0, 5).reduce((sum, person) => sum + person.count, 0) / repliesToOthers : 0;
-  const repliedTo = rankedPeople.filter((person) => person.name).slice(0, 5).map((person) => ({ username: person.name as string, count: person.count }));
+  const namedPeople = rankedPeople.filter((person): person is { name: string; count: number } => Boolean(person.name));
+  const repliedTo = namedPeople.slice(0, 10).map((person) => ({ username: person.name, count: person.count }));
+  const topTenShare = repliesToOthers ? repliedTo.reduce((sum, person) => sum + person.count, 0) / repliesToOthers : 0;
 
   const formatsCounts = { text: 0, photo: 0, video: 0, gif: 0, quote: 0 };
   for (const tweet of nonRetweets) {
@@ -218,7 +219,7 @@ export function calculateStats(input: ArchiveTweet[], settings: StatsSettings = 
     time: { activeDays: activeDays.size, elapsedDays, onlyRetweetDays, inactiveDays, longestStreak, longestBreak, activeMonth: monthCounts.some(Boolean) ? MONTHS[monthTop] : null, activeWeekday: rank(weekdayCounts, 1)[0]?.value ?? null, activeHour: activeCount ? hourTop : null, hours, months: monthCounts, nightRatio },
     popularity: { topTweets, mostLiked: topTweets[0] ?? null, mostRetweeted: [...rankedTweets].sort((a, b) => b.retweets - a.retweets)[0] ?? null },
     topics: { words, hashtags: rank(hashtags, 10), emojis: countEmojis(nonRetweets.map((tweet) => tweet.text)) },
-    social: { distinctPeople: people.size, topFiveShare, repliedTo },
+    social: { distinctPeople: people.size, topTenShare, repliedTo },
     formats: formatRows,
     achievements: { longestFlood: longestFloodRun(yearTweets, settings.username, settings.accountId), likedTweets, laughTweets },
     views: viewValues.length ? viewValues.reduce((sum, value) => sum + value, 0) : null,

@@ -27,7 +27,7 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
   const activeIndex = Math.min(index, Math.max(0, availableScreens.length - 1));
   const current = availableScreens[activeIndex];
   const duration = current?.durationMs ?? DEFAULT_DURATION;
-  const progress = Math.min(1, elapsed / duration);
+  const progress = current?.manualAdvance ? 0 : Math.min(1, elapsed / duration);
 
   const exitToHome = useCallback(() => router.push("/"), [router]);
   const next = useCallback(() => {
@@ -51,7 +51,7 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
   }, [router, stats]);
 
   useEffect(() => {
-    if (paused || !current) return;
+    if (paused || !current || current.manualAdvance) return;
     const startedAt = performance.now() - elapsed;
     const timer = window.setInterval(() => {
       const nextElapsed = performance.now() - startedAt;
@@ -99,14 +99,15 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
     holdTimer.current = null;
     if (!downPoint.current) return;
     const swipeDistance = event.clientY - downPoint.current.y;
+    const target = event.target as HTMLElement;
     downPoint.current = null;
+    if (target.closest(".story-manual-scroll") && Math.abs(swipeDistance) > 16) return;
     if (swipeDistance > 80) {
       swipeHandled.current = true;
       exitToHome();
       return;
     }
     if (held.current) return;
-    const target = event.target as HTMLElement;
     if (target.closest("button, a, .story-share-dialog")) return;
     if (event.clientX < window.innerWidth / 2) previous();
     else next();
@@ -121,17 +122,17 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
   const theme = themes[current.theme];
 
   return <main
-    className={"story-surround relative grid min-h-dvh place-items-center overflow-hidden" + (shareDialogOpen ? " story-share-mode" : "")}
-    style={{ "--story-background": theme.background } as React.CSSProperties}
+    className={"story-surround mesh-surface relative grid min-h-dvh place-items-center overflow-hidden" + (shareDialogOpen ? " story-share-mode" : "")}
+    style={{ "--story-background": theme.background, "--surface": theme.background, "--story-text": theme.text, "--story-accent": theme.shape, "--mesh-a": theme.meshA, "--mesh-b": theme.meshB, "--mesh-c": theme.meshC } as React.CSSProperties}
     onPointerDown={onPointerDown}
     onPointerUp={onPointerUp}
     onPointerCancel={() => { if (holdTimer.current !== null) window.clearTimeout(holdTimer.current); downPoint.current = null; }}
     onClick={(event) => { if (swipeHandled.current) { swipeHandled.current = false; event.preventDefault(); } }}
   >
-    <section className="story-stage relative isolate flex h-dvh w-full flex-col overflow-hidden px-6 pb-8 pt-5 sm:px-8" style={{ backgroundColor: theme.background, color: theme.text }} aria-label={`Wrapped'26 hikâyesi, ${activeIndex + 1}. ekran, toplam ${availableScreens.length} ekran`}>
-      <div className="relative z-30 flex items-center gap-1.5" role="progressbar" aria-label="Hikâye ilerlemesi" aria-valuemin={1} aria-valuemax={availableScreens.length} aria-valuenow={activeIndex + 1}>
-        {availableScreens.map((screen, itemIndex) => <span key={screen.id} className="h-1 flex-1 overflow-hidden rounded-full bg-current/25">
-          <span className="block h-full origin-left rounded-full bg-current" style={{ transform: `scaleX(${itemIndex < activeIndex ? 1 : itemIndex === activeIndex ? progress : 0})` }} />
+    <section className="story-stage mesh-surface relative isolate flex h-dvh w-full flex-col overflow-hidden px-6 pb-8 pt-5 sm:px-8" style={{ "--surface": theme.background, "--story-background": theme.background, "--story-text": theme.text, "--story-accent": theme.shape, "--mesh-a": theme.meshA, "--mesh-b": theme.meshB, "--mesh-c": theme.meshC, color: theme.text } as React.CSSProperties} aria-label={`Wrapped'26 hikâyesi, ${activeIndex + 1}. ekran, toplam ${availableScreens.length} ekran`}>
+      <div className="relative z-30 flex items-center gap-1.5" role="progressbar" aria-label="Hikâye ilerlemesi" aria-valuemin={1} aria-valuemax={availableScreens.length} aria-valuenow={activeIndex + 1} aria-valuetext={`${activeIndex + 1} / ${availableScreens.length}${current.manualAdvance ? ", bu ekranda bekliyor" : ""}`}>
+        {availableScreens.map((screen, itemIndex) => <span key={screen.id} data-manual={screen.manualAdvance || undefined} className="story-progress-segment h-1 flex-1 overflow-hidden rounded-full bg-current/20">
+          <span className="story-progress-track block h-full origin-left rounded-full bg-current" style={{ transform: `scaleX(${itemIndex < activeIndex ? 1 : itemIndex === activeIndex ? progress : 0})` }} />
         </span>)}
       </div>
 
@@ -145,14 +146,14 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
 
       <div className="relative z-10 flex min-h-0 flex-1 items-center py-8" aria-live="polite" aria-atomic="true">
         <AnimatePresence mode="wait" initial={false}>
-          <motion.article key={current.id} className="story-content w-full" initial={{ opacity: 0, y: reducedMotion ? 0 : 18, scale: reducedMotion ? 1 : 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: reducedMotion ? 0 : -12, scale: reducedMotion ? 1 : 1.02 }} transition={{ duration: reducedMotion ? 0.12 : 0.38, ease: "easeOut" }}>
+          <motion.article key={current.id} className="story-content w-full" initial={{ opacity: 0, y: reducedMotion ? 0 : 10, scale: 1, filter: reducedMotion ? "blur(0px)" : "blur(8px)" }} animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }} exit={{ opacity: 0, y: reducedMotion ? 0 : -6, scale: 1, filter: reducedMotion ? "blur(0px)" : "blur(6px)" }} transition={{ duration: reducedMotion ? 0.16 : 0.48, ease: "easeOut" }}>
             {current.render({ stats, archive: archive!, username, index: activeIndex, total: availableScreens.length, onRestart: restart, onExit: exitToHome, onPause: pause, onResume: resume })}
           </motion.article>
         </AnimatePresence>
       </div>
 
       {paused && <div className="absolute inset-0 z-20 grid place-items-center bg-black/25" aria-live="polite"><p className="rounded-full border border-current/50 px-5 py-2 text-sm font-bold">Duraklatıldı</p></div>}
-      <p className="relative z-30 mt-auto text-center text-xs font-medium opacity-70">Sağa dokun: ileri · Sola dokun: geri · Basılı tut: duraklat</p>
+      <p className="relative z-30 mt-auto text-center text-xs font-medium opacity-70">{current.manualAdvance ? "Okumayı bitirince dokun veya → tuşuna bas" : "İleri · dokun / →    Geri · ←"}</p>
     </section>
   </main>;
 }

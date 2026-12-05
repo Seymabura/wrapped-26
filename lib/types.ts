@@ -50,7 +50,7 @@ export interface WrappedStats {
   time: { activeDays: number; elapsedDays: number; onlyRetweetDays: number; inactiveDays: number; longestStreak: DaySpan; longestBreak: DaySpan; activeMonth: string | null; activeWeekday: string | null; activeHour: number | null; hours: number[]; months: number[]; nightRatio: number };
   popularity: { topTweets: RankedTweet[]; mostLiked: RankedTweet | null; mostRetweeted: RankedTweet | null };
   topics: { words: Array<{ value: string; count: number }>; hashtags: Array<{ value: string; count: number }>; emojis: Array<{ value: string; count: number }> };
-  social: { distinctPeople: number; topFiveShare: number; repliedTo: Array<{ username: string; count: number }> };
+  social: { distinctPeople: number; topTenShare: number; repliedTo: Array<{ username: string; count: number }> };
   formats: Array<{ type: "text" | "photo" | "video" | "gif" | "quote"; count: number; percent: number }>;
   achievements: { longestFlood: number; likedTweets: number | null; laughTweets: number };
   views: number | null;

@@ -17,7 +17,7 @@ function dateFor(index: number, year: number): Date {
   return new Date(start + day * 86_400_000 + hour * 3_600_000 + (index % 60) * 60_000);
 }
 const phrases = [
-  "bugün biraz kahve biraz timeline ☕️", "şu konuya sakin sakin bakalım arkadaşlar", "akşam planı: yürüyüş ve güzel bir playlist 🌙",
+  "bugün biraz kahve biraz yazı ☕️", "şu konuya sakin sakin bakalım arkadaşlar", "akşam planı: yürüyüş ve güzel bir playlist 🌙",
   "bunu görünce aklıma direkt sen geldin", "hafta sonu modu yavaş yavaş açılıyor ✨", "gündem yine hızlı, biz notlarımızı aldık 📝",
   "küçük bir güncelleme: her şey yolunda gibi", "şu şarkıyı dinleyip duruyorum 🎧", "arkadaşlar bu fotoğrafın enerjisi başka 📸",
   "bugün de buradayız, bakalım neler olacak", "kahvemi aldım, uzun uzun anlatıyorum 🧵", "yağmurda yürümek beklediğimden iyi geldi 🌧️",
@@ -59,7 +59,7 @@ for (let i = 0; i < 1_200; i++) {
 }
 const edited = structuredClone(tweets[100]) as { tweet: Record<string, unknown> };
 edited.tweet.id_str = "edited-version-id";
-edited.tweet.full_text = "Düzenlenmiş hali: bugün biraz kahve biraz timeline ☕️ #günlük";
+edited.tweet.full_text = "Düzenlenmiş hali: bugün biraz kahve biraz yazı ☕️ #günlük";
 edited.tweet.created_at = new Date(new Date(String(edited.tweet.created_at)).getTime() + 30_000).toUTCString();
 tweets.push(edited);
 
@@ -70,20 +70,15 @@ const older = Array.from({ length: 200 }, (_, i) => ({ tweet: {
 const liked = Array.from({ length: 180 }, (_, i) => ({ like: { tweetId: snowflake(dateFor(i * 3, 2026)), fullText: "Sahte beğeni örneği", expandedUrl: "https://x.com/i/status/example" } }));
 async function main() {
   const outputDir = join(process.cwd(), "fixtures", "demo");
-  const publicDir = join(process.cwd(), "public", "demo");
   await mkdir(outputDir, { recursive: true });
-  await mkdir(publicDir, { recursive: true });
   const outputs = [
     ["tweets.js", jsFile("tweets.part0", tweets)],
     ["tweets-part1.js", jsFile("tweets.part1", older)],
     ["account.js", jsFile("account", [{ account: { username: "seyma", accountId, accountDisplayName: "Şeyma" } }])],
     ["like.js", jsFile("like", liked)],
   ] as const;
-  await Promise.all(outputs.flatMap(([name, content]) => [
-    writeFile(join(outputDir, name), content, "utf8"),
-    writeFile(join(publicDir, name), content, "utf8"),
-  ]));
-  console.log(`Demo arşivi hazır: ${tweets.length - 1} 2026 tweeti, ${older.length} 2025 tweeti, ${liked.length} beğeni.`);
+  await Promise.all(outputs.map(([name, content]) => writeFile(join(outputDir, name), content, "utf8")));
+  console.log(`Test fixture'ları hazır: ${tweets.length - 1} 2026 tweeti, ${older.length} 2025 tweeti, ${liked.length} beğeni.`);
 }
 
 void main();

@@ -26,7 +26,7 @@ const Poster = forwardRef<HTMLElement, { stats: WrappedStats; username: string; 
           <span className="share-poster-user">{hidden ? "kullanıcı gizlendi" : username ? "@" + username.replace(/^@/, "") : "@" + "sen"}</span>
         </header>
         {isPortrait ? <>
-          <div className="share-poster-intro">2026&apos;DA TL&apos;DE</div>
+          <div className="share-poster-intro">2026 yılında</div>
           <div className="share-poster-tweets">{number(stats.totals.tweets)}</div>
           <div className="share-poster-caption">tweet attın.</div>
           <div className="share-poster-grid">
@@ -34,7 +34,7 @@ const Poster = forwardRef<HTMLElement, { stats: WrappedStats; username: string; 
             <div><span>Aktif gün</span><strong>{number(stats.time.activeDays)} / {number(stats.time.elapsedDays)}</strong></div>
             <div><span>En uzun seri</span><strong>{number(stats.time.longestStreak.days)} gün</strong></div>
             <div><span>En aktif saat</span><strong>{stats.time.activeHour === null ? "—" : stats.time.activeHour.toString().padStart(2, "0") + ":00"}</strong></div>
-            <div><span>Konuştuğun kişi</span><strong>{number(stats.social.distinctPeople)}</strong></div>
+            <div><span>Yanıt verdiğin kişi</span><strong>{number(stats.social.distinctPeople)}</strong></div>
           </div>
           <div className="share-poster-words">
             <span>Bu yılın kelimeleri</span>
@@ -42,7 +42,7 @@ const Poster = forwardRef<HTMLElement, { stats: WrappedStats; username: string; 
           </div>
         </> : <>
           <div className="share-poster-square-hero">
-            <div><div className="share-poster-intro">2026&apos;DA TL&apos;DE</div><div className="share-poster-tweets">{number(stats.totals.tweets)}</div><div className="share-poster-caption">tweet attın.</div></div>
+            <div><div className="share-poster-intro">2026 yılında</div><div className="share-poster-tweets">{number(stats.totals.tweets)}</div><div className="share-poster-caption">tweet attın.</div></div>
             <div className="share-poster-square-stamp" aria-hidden="true">bir<br />yıl<br />sende</div>
           </div>
           <div className="share-poster-grid share-poster-grid--square">
@@ -50,7 +50,7 @@ const Poster = forwardRef<HTMLElement, { stats: WrappedStats; username: string; 
             <div><span>Aktif gün</span><strong>{number(stats.time.activeDays)} / {number(stats.time.elapsedDays)}</strong></div>
             <div><span>En uzun seri</span><strong>{number(stats.time.longestStreak.days)} gün</strong></div>
             <div><span>En aktif saat</span><strong>{stats.time.activeHour === null ? "—" : stats.time.activeHour.toString().padStart(2, "0") + ":00"}</strong></div>
-            <div><span>Konuştuğun kişi</span><strong>{number(stats.social.distinctPeople)}</strong></div>
+            <div><span>Yanıt verdiğin kişi</span><strong>{number(stats.social.distinctPeople)}</strong></div>
           </div>
           <div className="share-poster-words">
             <span>Bu yılın kelimeleri</span>

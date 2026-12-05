@@ -4,139 +4,96 @@ function level(value: number, lowLimit: number, highLimit: number): CopyLevel {
   return value < lowLimit ? "low" : value < highLimit ? "mid" : "high";
 }
 
+function pick<T>(items: T[], seed: number): T {
+  return items[Math.min(items.length - 1, Math.floor(Math.abs(seed)) % items.length)];
+}
+
 export function volumeCopy(value: number): string {
-  const variants = {
-    low: ["Az ama öz. Bu yıl her şeyin altına imza atmadın.", "TL'de ara ara göründün, iz bıraktın.", "Sakin bir yayın akışı tutturdun."],
-    mid: ["TL'de düzenli bir mesain varmış.", "Bu yıl timeline'da epey vardın.", "Biraz yazı, biraz sohbet. Tam kararında."],
-    high: ["Timeline'a yıl boyu içerik aktı.", "Bir roman çıkardı bu mesai.", "Yılın sessiz geçmemiş. Belli."],
-  } satisfies Record<CopyLevel, string[]>;
-  const options = variants[level(value, 400, 2_000)];
-  return options[Math.min(options.length - 1, Math.floor(value / 137) % options.length)];
+  const variants: Record<CopyLevel, string[]> = {
+    low: ["Sade bir yıl olmuş.", "Az ama öz.", "Her şeyin altına imza atmamışsın."],
+    mid: ["Yılın dolu geçmiş.", "Biraz yazı, biraz sohbet.", "Düzenli bir ritim tutturmuşsun."],
+    high: ["Bu yıl epey yazmışsın.", "Bir yıl, çok sayıda tweet.", "Arşivde anlatacak çok şey var."],
+  };
+  return pick(variants[level(value, 400, 2_000)], value / 137);
 }
 
 export function activityCopy(ratio: number): string {
-  const variants = {
-    low: ["Aralarda kendi hayatına da bakmışsın.", "TL'ye ara verdiğin günler bolca var.", "Burada her gün yoktun. Gayet iyi."],
-    mid: ["Yılın iyi bir kısmında buradaydın.", "TL ile aranda düzenli bir bağ var.", "Bazen geldin, bazen akışına bıraktın."],
-    high: ["Neredeyse her gün buradaydın.", "TL mesaisi yılın çoğuna yayıldı.", "Takvimdeki yerin sağlam."],
-  } satisfies Record<CopyLevel, string[]>;
-  return variants[level(ratio, 0.35, 0.72)][Math.min(2, Math.floor(ratio * 11) % 3)];
+  const variants: Record<CopyLevel, string[]> = {
+    low: ["Aralarda kendine de vakit ayırmışsın.", "Her gün burada değildin.", "Sessiz günler de yılın parçası."],
+    mid: ["Yılın çoğunda düzenli görünmüşsün.", "Bazen yazmış, bazen ara vermişsin.", "Takvimde dengeli bir ritim var."],
+    high: ["Neredeyse her gün yazmışsın.", "Yılın pek az günü boş geçmiş.", "Takvimde sık sık iz bırakmışsın."],
+  };
+  return pick(variants[level(ratio, 0.35, 0.72)], ratio * 11);
 }
 
 export function quietCopy(days: number): string {
-  const variants = {
-    low: ["Uzun bir kayboluş yok. İstikrarlıydın.", "TL'den çok uzak kalmamışsın.", "Aralar kısa, dönüşler hızlı."],
-    mid: ["Biraz nefes almışsın.", "Arada timeline'dan uzaklaşmışsın.", "Çevrimdışı günler de takvime girmiş."],
-    high: ["Uzun bir mola iyi gelmiş olabilir.", "TL'den uzak kaldığın günler az değil.", "Dönüşün de en az gidişin kadar önemli."],
-  } satisfies Record<CopyLevel, string[]>;
-  return variants[level(days, 4, 20)][Math.min(2, Math.floor(days / 7) % 3)];
+  const variants: Record<CopyLevel, string[]> = {
+    low: ["Uzun bir ara vermemişsin.", "Aralar kısa sürmüş.", "Ritmin pek kesilmemiş."],
+    mid: ["Arada nefes almışsın.", "Sessiz günler de takvime girmiş.", "Bazen uzaktan izlemişsin."],
+    high: ["Uzun bir mola vermişsin.", "Yıl içinde sakin dönemler var.", "Dönüşlerin de yılın bir parçası."],
+  };
+  return pick(variants[level(days, 4, 20)], days / 7);
 }
 
 export function nightCopy(ratio: number): string {
-  const variants = {
-    low: ["Gece kuşu sayılmazsın. Saatlerin daha makul.", "Gece vardiyası pek sana göre değil.", "Gece saatlerinde timeline sakindi."],
-    mid: ["Gece vardiyasında da epey aktiftin.", "Geceyle aran fena değilmiş.", "Gece yarısından sonra da birkaç tweet var."],
-    high: ["Tweet'lerinin önemli bir kısmı gece 12 ile 5 arası. İyi misin?", "Gece 12–5 arası timeline seninmiş.", "Gece mesaisi bayağı yoğun geçmiş."],
-  } satisfies Record<CopyLevel, string[]>;
-  const options = variants[level(ratio, 0.15, 0.3)];
-  return options[Math.min(2, Math.floor(ratio * 19) % 3)];
+  const variants: Record<CopyLevel, string[]> = {
+    low: ["Gece saatleri sakindi.", "Daha çok gündüz yazmışsın.", "Gece kuşu sayılmazsın."],
+    mid: ["Gece de arada yazmışsın.", "Geceyle aran fena değil.", "Gece yarısından sonra birkaç tweet var."],
+    high: ["Tweetlerinin çoğu gece yarısından sonra.", "Gece saatlerinde epey aktiftin.", "Geceye de birkaç cümle bırakmışsın."],
+  };
+  return pick(variants[level(ratio, 0.15, 0.3)], ratio * 19);
 }
 
 export function loveCopy(likes: number): string {
-  const variants = {
-    low: ["Küçük ama kıymetli bir kalabalık.", "Her beğeni yerine ulaşmış.", "Etkileşim az, karşılığı var."],
-    mid: ["Paylaştıkların karşılık bulmuş.", "TL'den güzel bir sevgi dönmüş.", "Beğeniler bu yıl boş geçmemiş."],
-    high: ["Timeline sana kalp bırakmış.", "Beğeni hanesi bayağı dolu.", "Bu kadar kalp tesadüf değil."],
-  } satisfies Record<CopyLevel, string[]>;
-  return variants[level(likes, 1_000, 50_000)][Math.min(2, Math.floor(likes / 733) % 3)];
+  const variants: Record<CopyLevel, string[]> = {
+    low: ["Her beğeni yerine ulaşmış.", "Az ama kıymetli bir karşılık.", "Birileri okumuş, beğenmiş."],
+    mid: ["Yazdıkların karşılık bulmuş.", "Beğeni sayın istikrarlı.", "Bu yıl epey beğeni almışsın."],
+    high: ["Beğeni sayın hayli yüksek.", "Paylaşımların geniş karşılık bulmuş.", "Arşivde çok sayıda beğeni var."],
+  };
+  return pick(variants[level(likes, 1_000, 50_000)], likes / 733);
 }
 
 export function laughCopy(count: number): string {
-  const variants = {
-    low: ["Bir iki kahkaha da senden gelmiş.", "Gülüşünü timeline'a bırakmışsın.", "Araya kahkaha serpiştirmişsin."],
-    mid: ["Timeline'da neşeyi eksik etmemişsin.", "Kahkaha da içerik planına dahilmiş.", "Gülmek için birkaç bahanen olmuş."],
-    high: ["Kahkaha mesaisi tam gaz.", "TL'nin neşe kontenjanı sende.", "Ahahaha'nın resmi temsilcisi."],
-  } satisfies Record<CopyLevel, string[]>;
-  return variants[level(count, 5, 80)][Math.min(2, Math.floor(count / 9) % 3)];
+  const variants: Record<CopyLevel, string[]> = {
+    low: ["Bir iki kahkaha da senden gelmiş.", "Araya birkaç gülüş serpişmiş.", "Kahkaha da kayıtlara geçmiş."],
+    mid: ["Yazdıklarında neşe eksik değil.", "Gülmek için birkaç bahanen olmuş.", "Bu yıl arada kahkaha var."],
+    high: ["Kahkaha sık uğramış.", "Yılın neşeli geçmiş.", "Gülüşünü sık sık yazıya dökmüşsün."],
+  };
+  return pick(variants[level(count, 5, 80)], count / 9);
 }
 
-export function peopleCopy(count: number): string {
-  const variants = {
-    low: ["Az kişi, bol muhabbet.", "Sohbetin küçük bir çevrede dönmüş.", "Tanıdık isimlerle bolca konuşmuşsun."],
-    mid: ["Cevapların epey kişiye ulaşmış.", "Timeline'da çevren genişlemiş.", "Muhabbetin farklı köşelere uzanmış."],
-    high: ["TL'de neredeyse herkesle selamlaşmışsın.", "Cevap ağın kocaman.", "Çevren timeline kadar geniş."],
-  } satisfies Record<CopyLevel, string[]>;
-  return variants[level(count, 20, 200)][Math.min(2, Math.floor(count / 13) % 3)];
+export function peopleCopy(_count: number): string {
+  return pick(["Yanıtların farklı kişilere ulaşmış.", "Birçok kişiye yanıt vermişsin.", "Yıl boyunca farklı kişilerle yazışmışsın."], _count);
 }
 
-export function monthCopy(count: number): string {
-  const variants = {
-    low: ["O ay timeline biraz daha hareketlenmiş.", "En çok yazdığın ay belli oldu.", "Yılın ritmi o ay hızlandı."],
-    mid: ["O ay timeline'da hareket vardı.", "Yılın temposu o ay yükseldi.", "Takvimde en dolu ayın o."],
-    high: ["O ay timeline'a damga vurmuşsun.", "Yılın en yoğun mesaisi o aya sığmış.", "O ay için timeline sana yer açmış."],
-  } satisfies Record<CopyLevel, string[]>;
-  return variants[level(count, 20, 150)][Math.min(2, Math.floor(count / 17) % 3)];
+export function monthCopy(_count: number): string {
+  return pick(["Yazıların o ay biraz daha sıklaşmış.", "Tweet sayın o ay yükselmiş.", "Yılın en hareketli ayı olmuş."], _count);
 }
 
-export function topTweetsCopy(count: number): string {
-  const variants = {
-    low: ["Birkaç tweet öne çıktı.", "En çok karşılık bulanların burada.", "Bu paylaşımlar biraz daha parladı."],
-    mid: ["Bu tweetler diğerlerinden ayrıldı.", "Timeline bu paylaşımlara daha çok döndü.", "Beğenilerde öne çıkanlar bunlar."],
-    high: ["Bunlar yılın hitleri.", "Timeline'ın favorileri belli oldu.", "En çok alkış alan tweetlerin."],
-  } satisfies Record<CopyLevel, string[]>;
-  return variants[level(count, 3, 8)][Math.min(2, count % 3)];
+export function topTweetsCopy(_count: number): string {
+  return pick(["En çok beğeni alan tweetlerin.", "Bu 10 tweet daha çok beğeni almış.", "Beğenilerde öne çıkan 10 tweet."], _count);
 }
 
-export function wordsCopy(count: number): string {
-  const variants = {
-    low: ["Az kelime, net bir imza.", "Sık kullandıkların hemen belli.", "Birkaç kelime bu yılı özetliyor."],
-    mid: ["Kelimelerin bu yılın izini taşıyor.", "En sık döndüğün kelimeler burada.", "Bunlar timeline'daki tekrarların."],
-    high: ["Bu kelimeler timeline'ın ana kadrosu.", "Sözlüğünün yıldızları burada.", "Kelime dağarcığın bu yıl mesaideymiş."],
-  } satisfies Record<CopyLevel, string[]>;
-  return variants[level(count, 4, 10)][Math.min(2, count % 3)];
+export function wordsCopy(_count: number): string {
+  return pick(["Sık kullandığın kelimeler.", "Yıl içinde bu kelimelere dönmüşsün.", "Tweetlerinde en sık geçenler."], _count);
 }
 
-export function formatsCopy(count: number): string {
-  const variants = {
-    low: ["Kısa ve sade paylaşmışsın.", "Metin ağırlıklı bir yıl.", "Fazla formata girmemişsin."],
-    mid: ["Birkaç format arasında gidip geldin.", "Timeline'da çeşit var.", "Yazı da var, görsel de."],
-    high: ["Timeline tam bir yayın akışı.", "Format yelpazen geniş.", "Her türden içerik çıkmış."],
-  } satisfies Record<CopyLevel, string[]>;
-  return variants[level(count, 100, 1_000)][Math.min(2, Math.floor(count / 83) % 3)];
+export function formatsCopy(_count: number): string {
+  return pick(["Yazma biçimlerin, yılın kısa dökümü.", "Farklı biçimlerde paylaşmışsın.", "Yıl boyunca kullandığın biçimler."], _count);
 }
 
-export function winsCopy(value: number): string {
-  const variants = {
-    low: ["Küçük bir rekor da rekor.", "Arşivde birkaç özel an kalmış.", "Bu yılın minik başarıları."],
-    mid: ["Bazı paylaşımlar epey yol almış.", "Arşivde öne çıkan anlar var.", "Bu yıl birkaç güzel rekor bırakmış."],
-    high: ["Rekorlar dosyaya sığmamış.", "Arşivde büyük anlar birikmiş.", "Bu başarılar yılın özetine girmiş."],
-  } satisfies Record<CopyLevel, string[]>;
-  return variants[level(value, 5, 50)][Math.min(2, Math.floor(value / 7) % 3)];
+export function winsCopy(_value: number): string {
+  return pick(["Arşivde öne çıkan birkaç sayı.", "Yılından kalan küçük notlar.", "Birkaç sayı öne çıkıyor."], _value);
 }
 
-export function styleCopy(count: number): string {
-  const variants = {
-    low: ["Sana dair kısa bir not.", "Tarzının bir cümlelik özeti.", "Bu yılın yazı ritmin."],
-    mid: ["Yazıların bir ritim tutturmuş.", "Tarzın birkaç cümlede belli.", "Bu yılki sesin burada."],
-    high: ["Yazı dilin net bir iz bırakmış.", "Tarzın baştan sona hissediliyor.", "Bu yılın dilini kendin kurmuşsun."],
-  } satisfies Record<CopyLevel, string[]>;
-  return variants[level(count, 2, 3)][Math.min(2, count - 1)];
+export function styleCopy(_count: number): string {
+  return pick(["Yazı dilinden kısa notlar.", "Cümlelerinde tekrar eden bir ritim var.", "Yılın yazı biçimi burada."], _count);
 }
 
-export function openingCopy(value: number): string {
-  const variants = {
-    low: ["2026'nın küçük anlarına bakalım.", "Bu yılın izlerini açıyoruz.", "Hazırsan, yılın hikâyesi başlıyor."],
-    mid: ["2026'yı paketledik. Hazırsan açıyoruz.", "Bir yıl, bir sürü tweet. Başlayalım.", "Yılın timeline'ı hazır. Açıyoruz."],
-    high: ["2026'yı paketledik. Hazırsan açıyoruz.", "Bir yılın bütün mesaisi burada.", "Bu timeline'ın bir sezonu var. Başlayalım."],
-  } satisfies Record<CopyLevel, string[]>;
-  return variants[level(value, 400, 2_000)][Math.min(2, Math.floor(value / 101) % 3)];
+export function openingCopy(_value: number): string {
+  return pick(["Bir yılın izlerine bakalım.", "Yılından kalanlara göz atalım.", "Küçük anları bir araya getirelim."], _value / 11);
 }
 
-export function summaryCopy(value: number): string {
-  const variants = {
-    low: ["Yılın sende bıraktığı iz bu.", "Küçük bir arşiv, sana ait bir yıl.", "Her rakamın arkasında bir an var."],
-    mid: ["Bütün bu anlar senin yılın.", "Bir sürü küçük an, tek bir hikâye.", "Timeline'ın yıl sonu notu."],
-    high: ["Büyük bir yıl, bir sürü iz.", "Bu kadar an tek ekrana zor sığdı.", "Timeline mesainin kısa özeti."],
-  } satisfies Record<CopyLevel, string[]>;
-  return variants[level(value, 400, 2_000)][Math.min(2, Math.floor(value / 97) % 3)];
+export function summaryCopy(_value: number): string {
+  return pick(["Yılından kalan birkaç sayı.", "Bir yıl, tek kısa özet.", "Bu yılın küçük bir dökümü."], _value / 17);
 }

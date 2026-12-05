@@ -70,12 +70,14 @@ describe("2026 statistics", () => {
     expect(stats.totals.averageLikes).toBe(100);
     expect(stats.totals.averageRetweets).toBe(10);
   });
-  it("counts distinct people replied to and the top-five share", () => {
+  it("counts distinct people replied to and the top-ten share", () => {
     const reply = (id: string, userId: string, name: string) => tweet(id, "Sat Jul 11 12:00:00 +0000 2026", { in_reply_to_status_id_str: "1", in_reply_to_user_id_str: userId, in_reply_to_screen_name: name });
-    const stats = calculateStats([tweet("1", "Sat Jul 11 11:00:00 +0000 2026"), reply("2", "u1", "a"), reply("3", "u1", "a"), reply("4", "u1", "a"), reply("5", "u2", "b")], { username: "seyma", accountId: "me" });
-    expect(stats.social.distinctPeople).toBe(2);
-    expect(stats.social.topFiveShare).toBe(1);
-    expect(stats.social.repliedTo[0]).toEqual({ username: "a", count: 3 });
+    const replies = Array.from({ length: 12 }, (_, index) => reply(String(index + 2), `u${index}`, `kişi${index}`));
+    const stats = calculateStats([tweet("1", "Sat Jul 11 11:00:00 +0000 2026"), ...replies], { username: "seyma", accountId: "me" });
+    expect(stats.social.distinctPeople).toBe(12);
+    expect(stats.social.topTenShare).toBeCloseTo(10 / 12);
+    expect(stats.social.repliedTo).toHaveLength(10);
+    expect(stats.social.repliedTo[0]).toEqual({ username: "kişi0", count: 1 });
   });
   it("splits days into active, retweet-only and inactive, and finds the longest break", () => {
     const stats = calculateStats([

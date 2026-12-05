@@ -18,6 +18,7 @@ export interface StoryScreen {
   id: string;
   theme: ThemeName;
   durationMs?: number;
+  manualAdvance?: boolean;
   /** Return false when the story has no meaningful data for this screen. */
   isAvailable?: (stats: WrappedStats) => boolean;
   render: (context: StoryScreenContext) => ReactNode;

@@ -3,7 +3,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2006500613944246273",
       "created_at": "Wed, 31 Dec 2025 23:00:00 GMT",
-      "full_text": "RT @mavikedi: bugün biraz kahve biraz timeline ☕️ #2026 #günlük @mavikedi",
+      "full_text": "RT @mavikedi: bugün biraz kahve biraz yazı akışım ☕️ #2026 #günlük @mavikedi",
       "favorite_count": "0",
       "retweet_count": "0",
       "entities": {
@@ -225,7 +225,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2039405432140726285",
       "created_at": "Wed, 01 Apr 2026 18:12:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "156",
       "retweet_count": "84",
       "entities": {
@@ -425,7 +425,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2071736469550006297",
       "created_at": "Mon, 29 Jun 2026 23:24:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "312",
       "retweet_count": "73",
       "entities": {
@@ -638,7 +638,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2108627554268086309",
       "created_at": "Fri, 09 Oct 2026 18:36:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️  @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️  @mavikedi",
       "favorite_count": "48",
       "retweet_count": "62",
       "entities": {
@@ -847,7 +847,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2008687020733366321",
       "created_at": "Tue, 06 Jan 2026 23:48:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "204",
       "retweet_count": "51",
       "entities": {
@@ -1044,7 +1044,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2041576739435446333",
       "created_at": "Tue, 07 Apr 2026 18:00:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️ #2026 #günlük",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️ #2026 #günlük",
       "favorite_count": "360",
       "retweet_count": "40",
       "entities": {
@@ -1264,7 +1264,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2077894043366326345",
       "created_at": "Thu, 16 Jul 2026 23:12:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️  @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️  @mavikedi",
       "favorite_count": "96",
       "retweet_count": "29",
       "entities": {
@@ -1459,7 +1459,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2110798861562806357",
       "created_at": "Thu, 15 Oct 2026 18:24:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "252",
       "retweet_count": "18",
       "entities": {
@@ -1683,7 +1683,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2010858328028086369",
       "created_at": "Mon, 12 Jan 2026 23:36:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️ (3/3)",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️ (3/3)",
       "favorite_count": "408",
       "retweet_count": "7",
       "entities": {
@@ -1887,7 +1887,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2047749412746166381",
       "created_at": "Fri, 24 Apr 2026 18:48:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️  @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️  @mavikedi",
       "favorite_count": "144",
       "retweet_count": "91",
       "entities": {
@@ -2096,7 +2096,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2080065350661046393",
       "created_at": "Wed, 22 Jul 2026 23:00:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️ #2026 #günlük",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️ #2026 #günlük",
       "favorite_count": "300",
       "retweet_count": "80",
       "entities": {
@@ -2299,7 +2299,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2112970168857526405",
       "created_at": "Wed, 21 Oct 2026 18:12:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "36",
       "retweet_count": "69",
       "entities": {
@@ -2513,7 +2513,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2017015901844406417",
       "created_at": "Thu, 29 Jan 2026 23:24:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️  @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️  @mavikedi",
       "favorite_count": "192",
       "retweet_count": "58",
       "entities": {
@@ -2722,7 +2722,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2049920720040886429",
       "created_at": "Thu, 30 Apr 2026 18:36:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️ (1/3)",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️ (1/3)",
       "favorite_count": "348",
       "retweet_count": "47",
       "entities": {
@@ -2928,7 +2928,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2082251757450166441",
       "created_at": "Tue, 28 Jul 2026 23:48:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "84",
       "retweet_count": "36",
       "entities": {
@@ -3125,7 +3125,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2119127742673846453",
       "created_at": "Sat, 07 Nov 2026 18:00:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️ #2026 #günlük @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️ #2026 #günlük @mavikedi",
       "favorite_count": "240",
       "retweet_count": "25",
       "entities": {
@@ -3350,7 +3350,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2019187209139126465",
       "created_at": "Wed, 04 Feb 2026 23:12:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "396",
       "retweet_count": "14",
       "entities": {
@@ -3547,7 +3547,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2052092027335606477",
       "created_at": "Wed, 06 May 2026 18:24:00 GMT",
-      "full_text": "RT @mavikedi: bugün biraz kahve biraz timeline ☕️",
+      "full_text": "RT @mavikedi: bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "132",
       "retweet_count": "3",
       "entities": {
@@ -3758,7 +3758,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2088409331266486489",
       "created_at": "Fri, 14 Aug 2026 23:36:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️  @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️  @mavikedi",
       "favorite_count": "288",
       "retweet_count": "87",
       "entities": {
@@ -3965,7 +3965,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2121314149462966501",
       "created_at": "Fri, 13 Nov 2026 18:48:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "24",
       "retweet_count": "76",
       "entities": {
@@ -4176,7 +4176,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2021358516433846513",
       "created_at": "Tue, 10 Feb 2026 23:00:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️ #2026 #günlük",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️ #2026 #günlük",
       "favorite_count": "180",
       "retweet_count": "65",
       "entities": {
@@ -4382,7 +4382,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2058249601151926525",
       "created_at": "Sat, 23 May 2026 18:12:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️  @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️  @mavikedi",
       "favorite_count": "336",
       "retweet_count": "54",
       "entities": {
@@ -4591,7 +4591,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2090580638561206537",
       "created_at": "Thu, 20 Aug 2026 23:24:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "72",
       "retweet_count": "43",
       "entities": {
@@ -4791,7 +4791,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2123485456757686549",
       "created_at": "Thu, 19 Nov 2026 18:36:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "228",
       "retweet_count": "32",
       "entities": {
@@ -5011,7 +5011,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2027531189744566561",
       "created_at": "Fri, 27 Feb 2026 23:48:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️  @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️  @mavikedi",
       "favorite_count": "384",
       "retweet_count": "21",
       "entities": {
@@ -5217,7 +5217,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2060420908446646573",
       "created_at": "Fri, 29 May 2026 18:00:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️ #2026 #günlük",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️ #2026 #günlük",
       "favorite_count": "120",
       "retweet_count": "10",
       "entities": {
@@ -5420,7 +5420,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2092751945855926585",
       "created_at": "Wed, 26 Aug 2026 23:12:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️ (2/3)",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️ (2/3)",
       "favorite_count": "276",
       "retweet_count": "94",
       "entities": {
@@ -5630,7 +5630,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2129643030574006597",
       "created_at": "Sun, 06 Dec 2026 18:24:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️  @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️  @mavikedi",
       "favorite_count": "12",
       "retweet_count": "83",
       "entities": {
@@ -5839,7 +5839,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2029702497039286609",
       "created_at": "Thu, 05 Mar 2026 23:36:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "168",
       "retweet_count": "72",
       "entities": {
@@ -6045,7 +6045,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2062607315235766621",
       "created_at": "Thu, 04 Jun 2026 18:48:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "324",
       "retweet_count": "61",
       "entities": {
@@ -6249,7 +6249,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2098909519672246633",
       "created_at": "Sat, 12 Sep 2026 23:00:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️ #2026 #günlük @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️ #2026 #günlük @mavikedi",
       "favorite_count": "60",
       "retweet_count": "50",
       "entities": {
@@ -6461,7 +6461,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2131814337868726645",
       "created_at": "Sat, 12 Dec 2026 18:12:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "216",
       "retweet_count": "39",
       "entities": {
@@ -6671,7 +6671,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2031873804334006657",
       "created_at": "Wed, 11 Mar 2026 23:24:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "372",
       "retweet_count": "28",
       "entities": {
@@ -6878,7 +6878,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2068764889052086669",
       "created_at": "Sun, 21 Jun 2026 18:36:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️  @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️  @mavikedi",
       "favorite_count": "108",
       "retweet_count": "17",
       "entities": {
@@ -7086,7 +7086,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2101095926461366681",
       "created_at": "Fri, 18 Sep 2026 23:48:00 GMT",
-      "full_text": "RT @mavikedi: bugün biraz kahve biraz timeline ☕️",
+      "full_text": "RT @mavikedi: bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "264",
       "retweet_count": "6",
       "entities": {
@@ -7283,7 +7283,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2133985645163446693",
       "created_at": "Fri, 18 Dec 2026 18:00:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️ #2026 #günlük",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️ #2026 #günlük",
       "favorite_count": "0",
       "retweet_count": "90",
       "entities": {
@@ -7497,7 +7497,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2038031378150326705",
       "created_at": "Sat, 28 Mar 2026 23:12:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️  @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️  @mavikedi",
       "favorite_count": "156",
       "retweet_count": "79",
       "entities": {
@@ -7715,7 +7715,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2070936196346806717",
       "created_at": "Sat, 27 Jun 2026 18:24:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "312",
       "retweet_count": "68",
       "entities": {
@@ -7915,7 +7915,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2103267233756086729",
       "created_at": "Thu, 24 Sep 2026 23:36:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "48",
       "retweet_count": "57",
       "entities": {
@@ -8122,7 +8122,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2007886747530166741",
       "created_at": "Sun, 04 Jan 2026 18:48:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️  @mavikedi (3/3)",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️  @mavikedi (3/3)",
       "favorite_count": "204",
       "retweet_count": "46",
       "entities": {
@@ -8330,7 +8330,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2040202685445046753",
       "created_at": "Fri, 03 Apr 2026 23:00:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️ #2026 #günlük",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️ #2026 #günlük",
       "favorite_count": "360",
       "retweet_count": "35",
       "entities": {
@@ -8537,7 +8537,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2073107503641526765",
       "created_at": "Fri, 03 Jul 2026 18:12:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "96",
       "retweet_count": "24",
       "entities": {
@@ -8744,7 +8744,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2109424807572406777",
       "created_at": "Sun, 11 Oct 2026 23:24:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️  @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️  @mavikedi",
       "favorite_count": "252",
       "retweet_count": "13",
       "entities": {
@@ -8956,7 +8956,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2010058054824886789",
       "created_at": "Sat, 10 Jan 2026 18:36:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "408",
       "retweet_count": "2",
       "entities": {
@@ -9160,7 +9160,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2042389092234166801",
       "created_at": "Thu, 09 Apr 2026 23:48:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️ (1/3)",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️ (1/3)",
       "favorite_count": "144",
       "retweet_count": "86",
       "entities": {
@@ -9369,7 +9369,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2079265077457846813",
       "created_at": "Mon, 20 Jul 2026 18:00:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️ #2026 #günlük @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️ #2026 #günlük @mavikedi",
       "favorite_count": "300",
       "retweet_count": "75",
       "entities": {
@@ -9575,7 +9575,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2111596114867126825",
       "created_at": "Sat, 17 Oct 2026 23:12:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "36",
       "retweet_count": "64",
       "entities": {
@@ -9781,7 +9781,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2012229362119606837",
       "created_at": "Fri, 16 Jan 2026 18:24:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "192",
       "retweet_count": "53",
       "entities": {
@@ -10002,7 +10002,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2048546666050486849",
       "created_at": "Sun, 26 Apr 2026 23:36:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️  @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️  @mavikedi",
       "favorite_count": "348",
       "retweet_count": "42",
       "entities": {
@@ -10201,7 +10201,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2081451484246966861",
       "created_at": "Sun, 26 Jul 2026 18:48:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "84",
       "retweet_count": "31",
       "entities": {
@@ -10410,7 +10410,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2113767422161846873",
       "created_at": "Fri, 23 Oct 2026 23:00:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️ #2026 #günlük",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️ #2026 #günlük",
       "favorite_count": "240",
       "retweet_count": "20",
       "entities": {
@@ -10621,7 +10621,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2018386935935926885",
       "created_at": "Mon, 02 Feb 2026 18:12:00 GMT",
-      "full_text": "RT @mavikedi: bugün biraz kahve biraz timeline ☕️  @mavikedi",
+      "full_text": "RT @mavikedi: bugün biraz kahve biraz yazı akışım ☕️  @mavikedi",
       "favorite_count": "396",
       "retweet_count": "9",
       "entities": {
@@ -10832,7 +10832,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2050717973345206897",
       "created_at": "Sat, 02 May 2026 23:24:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "132",
       "retweet_count": "93",
       "entities": {
@@ -11029,7 +11029,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2083622791541686909",
       "created_at": "Sat, 01 Aug 2026 18:36:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "288",
       "retweet_count": "82",
       "entities": {
@@ -11240,7 +11240,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2119940095472566921",
       "created_at": "Mon, 09 Nov 2026 23:48:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️  @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️  @mavikedi",
       "favorite_count": "24",
       "retweet_count": "71",
       "entities": {
@@ -11454,7 +11454,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2020558243230646933",
       "created_at": "Sun, 08 Feb 2026 18:00:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️ #2026 #günlük",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️ #2026 #günlük",
       "favorite_count": "180",
       "retweet_count": "60",
       "entities": {
@@ -11662,7 +11662,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2052889280639926945",
       "created_at": "Fri, 08 May 2026 23:12:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "336",
       "retweet_count": "49",
       "entities": {
@@ -11858,7 +11858,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2089780365358006957",
       "created_at": "Tue, 18 Aug 2026 18:24:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️  @mavikedi (2/3)",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️  @mavikedi (2/3)",
       "favorite_count": "72",
       "retweet_count": "38",
       "entities": {
@@ -12076,7 +12076,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2122111402767286969",
       "created_at": "Sun, 15 Nov 2026 23:36:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "228",
       "retweet_count": "27",
       "entities": {
@@ -12280,7 +12280,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2022744650019766981",
       "created_at": "Sat, 14 Feb 2026 18:48:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "384",
       "retweet_count": "16",
       "entities": {
@@ -12490,7 +12490,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2059046854456246993",
       "created_at": "Mon, 25 May 2026 23:00:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️ #2026 #günlük @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️ #2026 #günlük @mavikedi",
       "favorite_count": "120",
       "retweet_count": "5",
       "entities": {
@@ -12699,7 +12699,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2091951672652727005",
       "created_at": "Mon, 24 Aug 2026 18:12:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "276",
       "retweet_count": "89",
       "entities": {
@@ -12899,7 +12899,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2124282710062007017",
       "created_at": "Sat, 21 Nov 2026 23:24:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "12",
       "retweet_count": "78",
       "entities": {
@@ -13116,7 +13116,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2028902223836087029",
       "created_at": "Tue, 03 Mar 2026 18:36:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️  @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️  @mavikedi",
       "favorite_count": "168",
       "retweet_count": "67",
       "entities": {
@@ -13321,7 +13321,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2061233261245367041",
       "created_at": "Sun, 31 May 2026 23:48:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "324",
       "retweet_count": "56",
       "entities": {
@@ -13520,7 +13520,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2094122979947447053",
       "created_at": "Sun, 30 Aug 2026 18:00:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️ #2026 #günlük",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️ #2026 #günlük",
       "favorite_count": "60",
       "retweet_count": "45",
       "entities": {
@@ -13738,7 +13738,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2130440283878327065",
       "created_at": "Tue, 08 Dec 2026 23:12:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️  @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️  @mavikedi",
       "favorite_count": "216",
       "retweet_count": "34",
       "entities": {
@@ -13940,7 +13940,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2031073531130807077",
       "created_at": "Mon, 09 Mar 2026 18:24:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "372",
       "retweet_count": "23",
       "entities": {
@@ -14160,7 +14160,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2063404568540087089",
       "created_at": "Sat, 06 Jun 2026 23:36:00 GMT",
-      "full_text": "RT @mavikedi: bugün biraz kahve biraz timeline ☕️",
+      "full_text": "RT @mavikedi: bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "108",
       "retweet_count": "12",
       "entities": {
@@ -14353,7 +14353,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2100295653258167101",
       "created_at": "Wed, 16 Sep 2026 18:48:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️  @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️  @mavikedi",
       "favorite_count": "264",
       "retweet_count": "1",
       "entities": {
@@ -14561,7 +14561,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2132611591173047113",
       "created_at": "Mon, 14 Dec 2026 23:00:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️ #2026 #günlük (3/3)",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️ #2026 #günlük (3/3)",
       "favorite_count": "0",
       "retweet_count": "85",
       "entities": {
@@ -14779,7 +14779,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2033244838425527125",
       "created_at": "Sun, 15 Mar 2026 18:12:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "156",
       "retweet_count": "74",
       "entities": {
@@ -14979,7 +14979,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2069562142356407137",
       "created_at": "Tue, 23 Jun 2026 23:24:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️  @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️  @mavikedi",
       "favorite_count": "312",
       "retweet_count": "63",
       "entities": {
@@ -15204,7 +15204,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2102466960552887149",
       "created_at": "Tue, 22 Sep 2026 18:36:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "48",
       "retweet_count": "52",
       "entities": {
@@ -15394,7 +15394,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2134797997962167161",
       "created_at": "Sun, 20 Dec 2026 23:48:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "204",
       "retweet_count": "41",
       "entities": {
@@ -15605,7 +15605,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2039402412241847173",
       "created_at": "Wed, 01 Apr 2026 18:00:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️ #2026 #günlük @mavikedi (1/3)",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️ #2026 #günlük @mavikedi (1/3)",
       "favorite_count": "360",
       "retweet_count": "30",
       "entities": {
@@ -15819,7 +15819,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2071733449651127185",
       "created_at": "Mon, 29 Jun 2026 23:12:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "96",
       "retweet_count": "19",
       "entities": {
@@ -16023,7 +16023,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2104638267847607197",
       "created_at": "Mon, 28 Sep 2026 18:24:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "252",
       "retweet_count": "8",
       "entities": {
@@ -16233,7 +16233,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2008684000834487209",
       "created_at": "Tue, 06 Jan 2026 23:36:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️  @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️  @mavikedi",
       "favorite_count": "408",
       "retweet_count": "92",
       "entities": {
@@ -16445,7 +16445,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2041588819030967221",
       "created_at": "Tue, 07 Apr 2026 18:48:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "144",
       "retweet_count": "81",
       "entities": {
@@ -16642,7 +16642,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2073904756945847233",
       "created_at": "Sun, 05 Jul 2026 23:00:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️ #2026 #günlük",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️ #2026 #günlük",
       "favorite_count": "300",
       "retweet_count": "70",
       "entities": {
@@ -16855,7 +16855,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2110795841663927245",
       "created_at": "Thu, 15 Oct 2026 18:12:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️  @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️  @mavikedi",
       "favorite_count": "36",
       "retweet_count": "59",
       "entities": {
@@ -17053,7 +17053,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2010855308129207257",
       "created_at": "Mon, 12 Jan 2026 23:24:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "192",
       "retweet_count": "48",
       "entities": {
@@ -17284,7 +17284,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2043760126325687269",
       "created_at": "Mon, 13 Apr 2026 18:36:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "348",
       "retweet_count": "37",
       "entities": {
@@ -17474,7 +17474,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2080077430256567281",
       "created_at": "Wed, 22 Jul 2026 23:48:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️  @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️  @mavikedi",
       "favorite_count": "84",
       "retweet_count": "26",
       "entities": {
@@ -17683,7 +17683,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2112967148958647293",
       "created_at": "Wed, 21 Oct 2026 18:00:00 GMT",
-      "full_text": "RT @mavikedi: bugün biraz kahve biraz timeline ☕️ #2026 #günlük",
+      "full_text": "RT @mavikedi: bugün biraz kahve biraz yazı akışım ☕️ #2026 #günlük",
       "favorite_count": "240",
       "retweet_count": "15",
       "entities": {
@@ -17892,7 +17892,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2013026615423927305",
       "created_at": "Sun, 18 Jan 2026 23:12:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "396",
       "retweet_count": "4",
       "entities": {
@@ -18099,7 +18099,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2049917700142007317",
       "created_at": "Thu, 30 Apr 2026 18:24:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️  @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️  @mavikedi",
       "favorite_count": "132",
       "retweet_count": "88",
       "entities": {
@@ -18308,7 +18308,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2082248737551287329",
       "created_at": "Tue, 28 Jul 2026 23:36:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️ (2/3)",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️ (2/3)",
       "favorite_count": "288",
       "retweet_count": "77",
       "entities": {
@@ -18518,7 +18518,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2115153555747767341",
       "created_at": "Tue, 27 Oct 2026 18:48:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "24",
       "retweet_count": "66",
       "entities": {
@@ -18715,7 +18715,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2019184189240247353",
       "created_at": "Wed, 04 Feb 2026 23:00:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️ #2026 #günlük @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️ #2026 #günlük @mavikedi",
       "favorite_count": "180",
       "retweet_count": "55",
       "entities": {
@@ -18933,7 +18933,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2052089007436727365",
       "created_at": "Wed, 06 May 2026 18:12:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "336",
       "retweet_count": "44",
       "entities": {
@@ -19130,7 +19130,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2084420044846007377",
       "created_at": "Mon, 03 Aug 2026 23:24:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "72",
       "retweet_count": "33",
       "entities": {
@@ -19337,7 +19337,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2121311129564087389",
       "created_at": "Fri, 13 Nov 2026 18:36:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️  @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️  @mavikedi",
       "favorite_count": "228",
       "retweet_count": "22",
       "entities": {
@@ -19551,7 +19551,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2021370596029367401",
       "created_at": "Tue, 10 Feb 2026 23:48:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "384",
       "retweet_count": "11",
       "entities": {
@@ -19759,7 +19759,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2054260314731447413",
       "created_at": "Tue, 12 May 2026 18:00:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️ #2026 #günlük",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️ #2026 #günlük",
       "favorite_count": "120",
       "retweet_count": "0",
       "entities": {
@@ -19972,7 +19972,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2090577618662327425",
       "created_at": "Thu, 20 Aug 2026 23:12:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️  @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️  @mavikedi",
       "favorite_count": "276",
       "retweet_count": "84",
       "entities": {
@@ -20174,7 +20174,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2123482436858807437",
       "created_at": "Thu, 19 Nov 2026 18:24:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "12",
       "retweet_count": "73",
       "entities": {
@@ -20385,7 +20385,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2023541903324087449",
       "created_at": "Mon, 16 Feb 2026 23:36:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️",
       "favorite_count": "168",
       "retweet_count": "62",
       "entities": {
@@ -20587,7 +20587,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "2060432988042167461",
       "created_at": "Fri, 29 May 2026 18:48:00 GMT",
-      "full_text": "bugün biraz kahve biraz timeline ☕️  @mavikedi",
+      "full_text": "bugün biraz kahve biraz yazı akışım ☕️  @mavikedi",
       "favorite_count": "324",
       "retweet_count": "51",
       "entities": {
@@ -20796,7 +20796,7 @@ window.YTD.tweets.part0 = [
     "tweet": {
       "id_str": "edited-version-id",
       "created_at": "Sun, 21 Jun 2026 10:40:30 GMT",
-      "full_text": "Düzenlenmiş hali: bugün biraz kahve biraz timeline ☕️ #günlük",
+      "full_text": "Düzenlenmiş hali: bugün biraz kahve biraz yazı akışım ☕️ #günlük",
       "favorite_count": "40",
       "retweet_count": "35",
       "entities": {
