@@ -96,7 +96,10 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
       await new Promise((resolve) => window.setTimeout(resolve, 80));
       await document.fonts.ready;
       const { toPng } = await import("html-to-image");
-      const dataUrl = await toPng(stageRef.current, { pixelRatio: 2, cacheBust: false, filter: (node) => !(node instanceof HTMLElement && node.dataset.noCapture !== undefined) });
+      const options = { pixelRatio: 2, cacheBust: false, filter: (node: Node) => !(node instanceof HTMLElement && node.dataset.noCapture !== undefined) };
+      // Safari ilk çizimde görselleri (profil fotoğrafı gibi) atlayabiliyor; ikinci çizim tam çıkıyor.
+      await toPng(stageRef.current, options).catch(() => undefined);
+      const dataUrl = await toPng(stageRef.current, options);
       const file = dataUrlToPngFile(dataUrl, `wrapped-26-${String(activeIndex + 1).padStart(2, "0")}-${current.id}.png`);
       const url = URL.createObjectURL(file);
       const link = document.createElement("a");
@@ -158,7 +161,7 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
 
       <div className="relative z-30 mt-4 flex items-center justify-end gap-2">
         
-        {avatar && <img src={avatar} alt="" className="story-avatar mr-auto" />}
+        {avatar && <img data-no-capture src={avatar} alt="" className="story-avatar mr-auto" />}
         {current.id !== "summary" && <button type="button" data-no-capture onClick={() => void downloadScreen()} className="story-control" aria-label="Bu ekranı resim olarak indir" disabled={capturing}><Download size={18} aria-hidden="true" /></button>}
         <button type="button" data-no-capture onClick={() => setPaused((value) => !value)} className="story-control" aria-label={paused ? "Hikâyeyi sürdür" : "Hikâyeyi duraklat"}>{paused ? <Play size={19} aria-hidden="true" /> : <Pause size={19} aria-hidden="true" />}</button>
         <button type="button" data-no-capture onClick={exitToHome} className="story-control" aria-label="Hikâyeden çık"><X size={20} aria-hidden="true" /></button>
@@ -179,7 +182,10 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
         </AnimatePresence>
       </div>
 
-      {capturing && <p className="capture-watermark absolute bottom-4 right-6 z-30">wrapped-26.vercel.app</p>}
+      {capturing && <>
+        <div className="capture-badge absolute left-6 top-6 z-30">{avatar && <img src={avatar} alt="" />}<span>{username ? "@" + username.replace(/^@/, "") : "Wrapped'26"}</span></div>
+        <p className="capture-watermark absolute bottom-4 right-6 z-30">wrapped-26.vercel.app</p>
+      </>}
       {paused && !capturing && current.id !== "summary" && <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center bg-black/15 backdrop-blur-[2px]" aria-live="polite"><p className="rounded-full border border-current/50 px-5 py-2 text-sm font-bold">Duraklatıldı</p></div>}
       {(current.manualAdvance || activeIndex < 2) && <p data-no-capture className="relative z-30 mt-auto text-center text-xs font-medium opacity-70">{current.manualAdvance ? "Bitince dokun" : "Dokun · ileri"}</p>}
     </section>

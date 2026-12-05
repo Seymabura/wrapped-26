@@ -54,7 +54,10 @@ export function ShareCard({ stats, username, avatar }: { stats: WrappedStats; us
     if (!posterRef.current) throw new Error("Kart henüz hazır değil.");
     await document.fonts.ready;
     const { toPng } = await import("html-to-image");
-    const dataUrl = await toPng(posterRef.current, { width: dimensions.width, height: dimensions.height, pixelRatio: dimensions.pixelRatio, style: { transform: "none", transformOrigin: "top left" } });
+    const options = { width: dimensions.width, height: dimensions.height, pixelRatio: dimensions.pixelRatio, style: { transform: "none", transformOrigin: "top left" } };
+    // Safari ilk çizimde görselleri atlayabiliyor; ikinci çizim tam çıkıyor.
+    await toPng(posterRef.current, options).catch(() => undefined);
+    const dataUrl = await toPng(posterRef.current, options);
     return dataUrlToPngFile(dataUrl, "wrapped-26-poster.png");
   };
 
@@ -145,6 +148,7 @@ export function FriendShareButton({ friend, username, avatar, onBusy }: { friend
     try {
       await document.fonts.ready;
       const { toPng } = await import("html-to-image");
+      await toPng(ref.current, { width: 540, height: 960, pixelRatio: 2 }).catch(() => undefined);
       const dataUrl = await toPng(ref.current, { width: 540, height: 960, pixelRatio: 2 });
       const file = dataUrlToPngFile(dataUrl, `wrapped-26-${friend.username}.png`);
       const url = URL.createObjectURL(file);
