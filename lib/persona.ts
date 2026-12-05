@@ -98,29 +98,34 @@ export function gradeOf(score: number): Grade {
   return GRADES[Math.max(0, Math.min(7, Math.floor(score * 8 - 1e-9)))];
 }
 
-export interface KarneRow { subject: string; grade: Grade; detail: string }
-export interface Karne { rows: KarneRow[]; gpa: number; note: string }
+export interface KarneRow { subject: string; grade: Grade; detail: string; label: string; level: number }
+export interface Karne { rows: KarneRow[]; gpa: number; overall: string; note: string }
+
+/** Harf notu yerine söz: 5 efsane … 0 hiç yok. */
+const LABELS: Record<Grade, [string, number]> = { AA: ["Efsane", 5], BA: ["Çok iyi", 4], BB: ["İyi", 3], CB: ["Fena değil", 2], CC: ["Orta", 2], DC: ["Az", 1], DD: ["Az", 1], FF: ["Hiç yok", 0] };
+const withLabel = (row: Omit<KarneRow, "label" | "level">): KarneRow => ({ ...row, label: LABELS[row.grade][0], level: LABELS[row.grade][1] });
 
 const curve = (value: number, max: number) => Math.max(0, Math.min(1, value / max));
 
 export function buildKarne(input: PersonaInput & { longestStreak: number }): Karne | null {
   const f = input.features;
   if (f.analyzed < 30) return null;
-  const rows: KarneRow[] = [
+  const rows: KarneRow[] = ([
     { subject: "Fav toplama", grade: gradeOf(curve(Math.sqrt(input.averageLikes), Math.sqrt(150))), detail: `tweet başına ${n(input.averageLikes)} beğeni` },
     { subject: "Ment trafiği", grade: gradeOf(curve(f.distinctPeople, 800)), detail: `${n(f.distinctPeople)} farklı kişiyle konuştun` },
     { subject: "Devam durumu", grade: gradeOf(curve(f.activeRatio, 1)), detail: `günlerin ${pctLoc(f.activeRatio)} buradaydın` },
     { subject: "Gece mesaisi", grade: gradeOf(curve(f.nightRatio, 0.3)), detail: `${pctAcc(f.nightRatio)} gece 00–05` },
     { subject: "Mizah", grade: gradeOf(curve(f.laughRatio, 0.12)), detail: `${pctLoc(f.laughRatio)} kahkaha` },
     { subject: "Görsel sanatlar", grade: gradeOf(curve(f.mediaRatio, 0.4)), detail: `${pctLoc(f.mediaRatio)} görsel` },
-  ];
+  ] as Array<Omit<KarneRow, "label" | "level">>).map(withLabel);
   const gpa = Math.round(rows.reduce((sum, row) => sum + POINTS[row.grade], 0) / rows.length * 100) / 100;
   const best = [...rows].sort((a, b) => POINTS[b.grade] - POINTS[a.grade])[0];
   const worst = [...rows].sort((a, b) => POINTS[a.grade] - POINTS[b.grade])[0];
-  const note = gpa >= 3.5 ? `Onur listesindesin. ${best.subject} dersinden takdir aldın.`
-    : gpa >= 2.5 ? `Sınıfı rahat geçtin. ${worst.subject} dersine biraz daha çalışabilirsin.`
-    : `Geçtin ama kıl payı. ${best.subject} dersi seni kurtardı.`;
-  return { rows, gpa, note };
+  const overall = gpa >= 3.5 ? "Efsane" : gpa >= 3 ? "Çok iyi" : gpa >= 2.25 ? "İyi" : "Fena değil";
+  const note = gpa >= 3.5 ? `Bu yıl Twitter'ı sen yönettin. ${best.subject} tarafında rakip tanımadın.`
+    : gpa >= 2.5 ? `Güçlü bir yıl. ${best.subject} senin alanın, ${worst.subject.toLocaleLowerCase("tr-TR")} ise gelecek yılın işi.`
+    : `Sakin ama keyifli bir yıl. ${best.subject} seni kurtardı.`;
+  return { rows, gpa, overall, note };
 }
 
 export const GRADE_POINTS = POINTS;

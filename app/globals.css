@@ -215,3 +215,9 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .meme-count { position: absolute; right: .7rem; top: .7rem; border-radius: 999px; background: var(--story-accent); padding: .3rem .7rem; color: #fff; font-size: 1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .gallery-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
 .gallery-grid .media-thumb-img { aspect-ratio: 1; }
+.story-avatar { width: 2.75rem; height: 2.75rem; border: 2px solid var(--story-background); border-radius: 999px; object-fit: cover; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--story-text) 40%, transparent); }
+.poster-avatar { width: 1.5rem; height: 1.5rem; border-radius: 999px; object-fit: cover; }
+.share-poster-user { display: inline-flex; align-items: center; gap: 10px; }
+.share-poster-avatar { width: 34px; height: 34px; border-radius: 999px; object-fit: cover; }
+.friend-poster-avatar { width: 92px; height: 92px; margin-bottom: 22px; border: 3px solid #FF8FAE; border-radius: 999px; object-fit: cover; }
+.karne-grade { font-size: 1.05rem !important; letter-spacing: -.02em !important; font-variation-settings: "wdth" 90 !important; }

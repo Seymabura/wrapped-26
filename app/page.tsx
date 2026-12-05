@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element -- yerel blob ve veri URL’leri, next/image burada kullanılamaz */
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type DragEvent } from "react";
 import Link from "next/link";
@@ -21,9 +22,27 @@ const steps = [
   { number: "03", title: "Üç dosyayı seç", text: "tweets.js, account.js ve like.js dosyalarını birlikte yükle." },
 ];
 
+/** Sürüklenip bırakılan klasörlerin içindeki dosyaları (adlarıyla) toplar. İçerikler burada okunmaz. */
+async function readEntries(entries: FileSystemEntry[]): Promise<File[]> {
+  const files: File[] = [];
+  const walk = async (entry: FileSystemEntry): Promise<void> => {
+    if (entry.isFile) files.push(await new Promise<File>((resolve, reject) => (entry as FileSystemFileEntry).file(resolve, reject)));
+    else if (entry.isDirectory) {
+      const reader = (entry as FileSystemDirectoryEntry).createReader();
+      let batch: FileSystemEntry[];
+      do {
+        batch = await new Promise<FileSystemEntry[]>((resolve, reject) => reader.readEntries(resolve, reject));
+        for (const child of batch) await walk(child);
+      } while (batch.length);
+    }
+  };
+  for (const entry of entries) await walk(entry);
+  return files;
+}
+
 export default function Home() {
   const router = useRouter();
-  const { archive, username, setArchive, setUsername, clearData, media, addMedia } = useAppState();
+  const { archive, username, setArchive, setUsername, clearData, media, addMedia, avatar, setAvatarFile } = useAppState();
   const [status, setStatus] = useState<UploadStatus>("idle");
   const [error, setError] = useState("");
   const [progress, setProgress] = useState(0);
@@ -34,6 +53,7 @@ export default function Home() {
   const filesInput = useRef<HTMLInputElement>(null);
   const mediaFolderInput = useRef<HTMLInputElement>(null);
   const mediaFilesInput = useRef<HTMLInputElement>(null);
+  const avatarInput = useRef<HTMLInputElement>(null);
   const [mediaNotice, setMediaNotice] = useState("");
 
   // Sadece adı tweets_media düzenine uyan görseller tutulur; içerikleri yalnızca ekranda gösterilirken okunur.
@@ -76,6 +96,10 @@ export default function Home() {
 
   const receiveFiles = useCallback((files: File[]) => {
     if (!files.length) return;
+    // Sadece görsel geldiyse arşivi silme, görselleri ekle.
+    if (!files.some((file) => isAcceptedArchiveFileName(file.name))) {
+      if (files.some((file) => MEDIA_FILE.test(file.name))) { receiveMedia(files); return; }
+    }
     clearData();
     setUsernameDraft("");
     const selected: File[] = [];
@@ -111,7 +135,9 @@ export default function Home() {
   const onDrop = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     setDragging(false);
-    receiveFiles(Array.from(event.dataTransfer.files));
+    const entries = Array.from(event.dataTransfer.items ?? []).map((item) => item.webkitGetAsEntry?.()).filter((entry): entry is FileSystemEntry => Boolean(entry));
+    if (entries.some((entry) => entry.isDirectory)) void readEntries(entries).then(receiveFiles);
+    else receiveFiles(Array.from(event.dataTransfer.files));
   };
 
   const hasAccountName = Boolean(archive?.account?.username || username);
@@ -131,8 +157,9 @@ export default function Home() {
         <h1 className="serif-type mt-3 text-[clamp(2.75rem,7vw,5rem)] leading-[1.02] tracking-[-0.035em]">Yılından kalanlar.</h1>
         <p className="mt-4 w-full max-w-[44ch] text-base leading-6 text-[#2B1420]/80">Tweetlerini, alışkanlıklarını ve küçük anlarını tek bir hikâyede gör.</p>
 
-        <input ref={filesInput} type="file" accept=".js,text/javascript,application/javascript" multiple className="sr-only" aria-label="tweets.js, account.js ve like.js dosyalarını seç" onChange={(event) => receiveFiles(Array.from(event.currentTarget.files ?? []))} />
+        <input ref={filesInput} type="file" accept=".js,text/javascript,application/javascript,image/*,video/mp4" multiple className="sr-only" aria-label="tweets.js, account.js ve like.js dosyalarını seç" onChange={(event) => receiveFiles(Array.from(event.currentTarget.files ?? []))} />
         <input ref={mediaFolderInput} type="file" multiple className="sr-only" aria-label="tweets_media klasörünü seç" {...{ webkitdirectory: "", directory: "" }} onChange={(event) => receiveMedia(Array.from(event.currentTarget.files ?? []))} />
+        <input ref={avatarInput} type="file" accept="image/*" className="sr-only" aria-label="Profil fotoğrafını seç" onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) setAvatarFile(file); }} />
         <input ref={mediaFilesInput} type="file" multiple accept="image/*,video/mp4" className="sr-only" aria-label="Arşiv görsellerini seç" onChange={(event) => receiveMedia(Array.from(event.currentTarget.files ?? []))} />
         <div onDragEnter={(event) => { event.preventDefault(); setDragging(true); }} onDragOver={(event) => event.preventDefault()} onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false); }} onDrop={onDrop} role="group" aria-label="Arşiv dosyalarını yükleme alanı" className={`mt-10 w-full min-w-0 max-w-[720px] rounded-2xl border border-dashed p-5 text-left backdrop-blur-sm transition-colors sm:p-8 ${dragging ? "border-[#D93B73] bg-white/70" : "border-[#2B1420]/30 bg-white/45"}`}>
           {status === "processing" ? <div className="flex min-h-[210px] flex-col items-center justify-center text-center" aria-live="polite">
@@ -156,8 +183,13 @@ export default function Home() {
                 <button type="submit" disabled={!usernameDraft.trim()} className="inline-flex min-h-14 w-full items-center justify-center rounded-full bg-[#2B1420] px-6 text-base font-semibold text-[#FCE6EE] transition hover:bg-[#3D202D] disabled:cursor-not-allowed disabled:opacity-50">Wrapped&apos;ını aç</button>
               </form> : <Link href="/wrapped" className="inline-flex min-h-14 w-full max-w-sm items-center justify-center rounded-full bg-[#2B1420] px-6 text-base font-semibold text-[#FCE6EE] transition hover:bg-[#3D202D]">Wrapped&apos;ını aç</Link>}
               <div className="w-full max-w-sm border-t border-[#2B1420]/15 pt-5 text-left">
+                <div className="mb-4 flex items-center gap-3">
+                  
+                  {avatar ? <img src={avatar} alt="Profil fotoğrafın" className="size-11 rounded-full object-cover" /> : <span className="grid size-11 place-items-center rounded-full border border-dashed border-[#2B1420]/35 text-xs">foto</span>}
+                  <div className="min-w-0"><p className="text-sm font-semibold">Profil fotoğrafın</p><button type="button" onClick={() => avatarInput.current?.click()} className="text-sm text-[#2B1420]/70 underline underline-offset-4">{avatar ? "Değiştir" : "Ekle (data/profile_media içinde)"}</button></div>
+                </div>
                 <p className="text-sm font-semibold">İstersen görsellerini de ekle</p>
-                <p className="mt-1 text-sm leading-5 text-[#2B1420]/70">Arşivdeki <b>data/tweets_media</b> klasörünü seç. En çok beğenilen görselli tweet&apos;lerin hikâyede görünür. Görseller cihazından çıkmaz.</p>
+                <p className="mt-1 text-sm leading-5 text-[#2B1420]/70">Arşivdeki <b>data/tweets_media</b> klasörünü seç. En çok beğenilen görselli tweet&apos;lerin hikâyede görünür. Klasörü buraya sürükleyip bırakabilirsin de. Görseller cihazından çıkmaz.</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button type="button" onClick={() => mediaFolderInput.current?.click()} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#2B1420]/35 px-4 text-sm font-medium"><ImagePlus size={16} aria-hidden="true" /> Klasörü seç</button>
                   <button type="button" onClick={() => mediaFilesInput.current?.click()} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#2B1420]/20 px-4 text-sm text-[#2B1420]/75">Telefondan tek tek seç</button>

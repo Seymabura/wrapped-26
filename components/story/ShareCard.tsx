@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element -- yerel blob ve veri URL’leri, next/image burada kullanılamaz */
 
 import { forwardRef, useRef, useState } from "react";
 import { Download, Share2 } from "lucide-react";
@@ -7,7 +8,7 @@ import type { WrappedStats } from "../../lib/types";
 
 const number = (value: number) => value.toLocaleString("tr-TR");
 
-const Poster = forwardRef<HTMLElement, { stats: WrappedStats; username: string; hidden: boolean }>(function Poster({ stats, username, hidden }, ref) {
+const Poster = forwardRef<HTMLElement, { stats: WrappedStats; username: string; hidden: boolean; avatar?: string | null }>(function Poster({ stats, username, hidden, avatar }, ref) {
   const topics = stats.insights.topics.slice(0, 5);
   const people = stats.social.repliedTo.slice(0, 5);
   const hour = stats.time.activeHour === null ? "—" : `${String(stats.time.activeHour).padStart(2, "0")}:00`;
@@ -15,14 +16,14 @@ const Poster = forwardRef<HTMLElement, { stats: WrappedStats; username: string; 
     { title: "En çok konuştukların", items: topics.map((topic) => topic.label) },
     { title: "En çok yanıt verdiklerin", items: people.map((person) => "@" + person.username) },
   ];
-  const facts = [["Bir kelimeyle", stats.insights.word?.word ?? "—"], ["En yoğun saat", hour], ["En hareketli ay", stats.time.activeMonth ?? "—"], ["En uzun seri", `${number(stats.time.longestStreak.days)} gün`]];
+  const facts = [["Twitter tipin", stats.persona?.name ?? stats.insights.word?.word ?? "—"], ["En yoğun saat", hour], ["En hareketli ay", stats.time.activeMonth ?? "—"], ["En uzun seri", `${number(stats.time.longestStreak.days)} gün`]];
   return <div className="share-card-window share-card-window--poster">
     <article ref={ref} className="share-poster share-poster--portrait" style={{ transform: "scale(" + (200 / 540) + ")", transformOrigin: "top left" }} aria-label="Wrapped'26 paylaşım posteri">
       <div className="share-poster-band" aria-hidden="true" />
       <div className="share-poster-content share-poster-content--wrapped">
         <header className="share-poster-header">
           <span className="display-type share-poster-brand">Wrapped&apos;26</span>
-          <span className="share-poster-user">{hidden ? "kullanıcı gizlendi" : username ? "@" + username.replace(/^@/, "") : "2026"}</span>
+          <span className="share-poster-user">{!hidden && avatar && <img src={avatar} alt="" className="share-poster-avatar" />}{hidden ? "kullanıcı gizlendi" : username ? "@" + username.replace(/^@/, "") : "2026"}</span>
         </header>
         <h2 className="share-poster-title">{stats.insights.sentence ?? "Senin yılın, tek sayfada."}</h2>
         <div className="share-poster-metrics">
@@ -42,7 +43,7 @@ const Poster = forwardRef<HTMLElement, { stats: WrappedStats; username: string; 
   </div>;
 });
 
-export function ShareCard({ stats, username }: { stats: WrappedStats; username: string }) {
+export function ShareCard({ stats, username, avatar }: { stats: WrappedStats; username: string; avatar?: string | null }) {
   const posterRef = useRef<HTMLElement>(null);
   const [hidden, setHidden] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -100,7 +101,7 @@ export function ShareCard({ stats, username }: { stats: WrappedStats; username: 
       Kullanıcı adını posterde gizle
     </label>
     <div className="mt-5 flex flex-col gap-6 sm:flex-row sm:items-center">
-      <div className="share-preview-surface flex w-full justify-center overflow-hidden p-4 sm:w-auto"><Poster ref={posterRef} stats={stats} username={username} hidden={hidden} /></div>
+      <div className="share-preview-surface flex w-full justify-center overflow-hidden p-4 sm:w-auto"><Poster ref={posterRef} stats={stats} username={username} hidden={hidden} avatar={avatar} /></div>
       <div className="flex flex-wrap gap-3">
         <button type="button" onClick={save} disabled={busy} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#2B1420] px-5 py-3 font-bold text-[#FCE6EE] disabled:opacity-60"><Download size={18} aria-hidden="true" /> PNG kaydet</button>
         <button type="button" onClick={share} disabled={busy} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-current px-5 py-3 font-bold disabled:opacity-60"><Share2 size={18} aria-hidden="true" /> Paylaş</button>
@@ -113,7 +114,7 @@ export function ShareCard({ stats, username }: { stats: WrappedStats; username: 
 type Friend = NonNullable<WrappedStats["social"]["friend"]>;
 const cleanReply = (text: string) => text.replace(/^(?:@\w+\s*)+/, "").replace(/https?:\/\/\S+/g, "").trim();
 
-const FriendPoster = forwardRef<HTMLElement, { friend: Friend; username: string }>(function FriendPoster({ friend, username }, ref) {
+const FriendPoster = forwardRef<HTMLElement, { friend: Friend; username: string; avatar?: string | null }>(function FriendPoster({ friend, username, avatar }, ref) {
   const since = new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long" }).format(new Date(friend.firstDate));
   return <div className="share-card-offscreen" aria-hidden="true">
     <article ref={ref} className="share-poster share-poster--portrait friend-poster">
@@ -121,6 +122,8 @@ const FriendPoster = forwardRef<HTMLElement, { friend: Friend; username: string 
       <div className="share-poster-content share-poster-content--wrapped">
         <header className="share-poster-header"><span className="display-type share-poster-brand">Wrapped&apos;26</span><span className="share-poster-user">arkadaş kartı</span></header>
         <div>
+          
+          {avatar && <img src={avatar} alt="" className="friend-poster-avatar" />}
           <p className="friend-poster-pair">@{username.replace(/^@/, "")} <span>×</span> @{friend.username}</p>
           <p className="friend-poster-number">{number(friend.count)}</p>
           <p className="friend-poster-label">yanıt · ilki {since}</p>
@@ -132,7 +135,7 @@ const FriendPoster = forwardRef<HTMLElement, { friend: Friend; username: string 
   </div>;
 });
 
-export function FriendShareButton({ friend, username, onBusy }: { friend: Friend; username: string; onBusy?: (busy: boolean) => void }) {
+export function FriendShareButton({ friend, username, avatar, onBusy }: { friend: Friend; username: string; avatar?: string | null; onBusy?: (busy: boolean) => void }) {
   const ref = useRef<HTMLElement>(null);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
@@ -153,7 +156,7 @@ export function FriendShareButton({ friend, username, onBusy }: { friend: Friend
     } finally { setBusy(false); onBusy?.(false); }
   };
   return <>
-    <FriendPoster ref={ref} friend={friend} username={username} />
+    <FriendPoster ref={ref} friend={friend} username={username} avatar={avatar} />
     <button type="button" onClick={save} disabled={busy} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--story-text)] px-5 text-sm font-semibold text-[var(--story-background)] disabled:opacity-60"><Download size={16} aria-hidden="true" /> {busy ? "Hazırlanıyor…" : done ? "İndirildi, tekrar indir" : "Kartı indir"}</button>
   </>;
 }

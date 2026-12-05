@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element -- yerel blob ve veri URL’leri, next/image burada kullanılamaz */
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Pause, Play, Trash2, X } from "lucide-react";
@@ -15,7 +16,7 @@ const DEFAULT_DURATION = 9_000;
 
 export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
   const router = useRouter();
-  const { archive, username, stats, clearData, media, mediaSummary } = useAppState();
+  const { archive, username, stats, clearData, media, mediaSummary, avatar } = useAppState();
   const reducedMotion = useReducedMotion();
   const availableScreens = useMemo(() => stats ? getAvailableScreens(screens, stats, { media, mediaSummary }) : [], [screens, stats, media, mediaSummary]);
   const [index, setIndex] = useState(0);
@@ -129,7 +130,9 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
         </span>)}
       </div>
 
-      <div className="relative z-30 mt-4 flex justify-end gap-2">
+      <div className="relative z-30 mt-4 flex items-center justify-end gap-2">
+        
+        {avatar && <img src={avatar} alt="" className="story-avatar mr-auto" />}
         <button type="button" onClick={() => setPaused((value) => !value)} className="story-control" aria-label={paused ? "Hikâyeyi sürdür" : "Hikâyeyi duraklat"}>{paused ? <Play size={19} aria-hidden="true" /> : <Pause size={19} aria-hidden="true" />}</button>
         <button type="button" onClick={exitToHome} className="story-control" aria-label="Hikâyeden çık"><X size={20} aria-hidden="true" /></button>
         <button type="button" onClick={() => { clearData(); router.replace("/"); }} className="story-control" aria-label="Verilerimi sil ve çık"><Trash2 size={18} aria-hidden="true" /></button>
@@ -144,7 +147,7 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
       <div className="relative z-10 flex min-h-0 flex-1 items-center py-8" aria-live="polite" aria-atomic="true">
         <AnimatePresence mode="wait" initial={false}>
           <motion.article key={current.id} className={"story-content w-full" + (current.id === "summary" ? " summary-story-content" : "")} initial={{ opacity: 0, y: reducedMotion ? 0 : 10, scale: 1, filter: reducedMotion ? "blur(0px)" : "blur(8px)" }} animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }} exit={{ opacity: 0, y: reducedMotion ? 0 : -6, scale: 1, filter: reducedMotion ? "blur(0px)" : "blur(6px)" }} transition={{ duration: reducedMotion ? 0.16 : 0.48, ease: "easeOut" }}>
-            {current.render({ stats, archive: archive!, username, index: activeIndex, total: availableScreens.length, onRestart: restart, onExit: exitToHome, onPause: pause, onResume: resume, media, mediaSummary })}
+            {current.render({ stats, archive: archive!, username, index: activeIndex, total: availableScreens.length, onRestart: restart, onExit: exitToHome, onPause: pause, onResume: resume, media, mediaSummary, avatar })}
           </motion.article>
         </AnimatePresence>
       </div>

@@ -15,6 +15,7 @@ export interface StoryScreenContext {
   onResume: () => void;
   media: Map<string, File[]>;
   mediaSummary: MediaSummary | null;
+  avatar: string | null;
 }
 
 export interface StoryExtras { media: Map<string, File[]>; mediaSummary?: MediaSummary | null }

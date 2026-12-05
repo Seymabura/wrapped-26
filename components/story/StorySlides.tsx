@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element -- yerel blob ve veri URL’leri, next/image burada kullanılamaz */
 
 import { motion, useReducedMotion } from "framer-motion";
 import { useMemo, useState } from "react";
@@ -114,7 +115,7 @@ function MediaView({ file, className, label }: { file: File; className: string; 
   if (!url) return <div className={className + " media-placeholder"} />;
   return /\.mp4$/i.test(file.name)
     ? <video src={url} className={className} autoPlay muted loop playsInline aria-label={label} />
-    // eslint-disable-next-line @next/next/no-img-element
+
     : <img src={url} className={className} alt={label} />;
 }
 
@@ -190,7 +191,7 @@ function GallerySlide({ stats, media, mediaSummary }: StoryScreenContext) {
   </div>;
 }
 
-function FriendSlide({ stats, username, onPause, onResume }: StoryScreenContext) {
+function FriendSlide({ stats, username, onPause, onResume, avatar }: StoryScreenContext) {
   const friend = stats.social.friend!;
   const since = new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long" }).format(new Date(friend.firstDate));
   return <div>
@@ -202,7 +203,7 @@ function FriendSlide({ stats, username, onPause, onResume }: StoryScreenContext)
     <div className="mt-5 flex flex-col gap-3" aria-label="Ona yazdığın en sevilen yanıtlar">
       {friend.tweets.map((tweet) => <p key={tweet.id} className="friend-quote">{excerpt(tweet.text, 120)}</p>)}
     </div>
-    <div className="mt-5"><FriendShareButton friend={friend} username={username} onBusy={(busy) => busy ? onPause() : onResume()} /></div>
+    <div className="mt-5"><FriendShareButton friend={friend} username={username} avatar={avatar} onBusy={(busy) => busy ? onPause() : onResume()} /></div>
   </div>;
 }
 
@@ -210,14 +211,14 @@ function KarneSlide({ stats }: StoryScreenContext) {
   const karne = stats.karne!;
   const reducedMotion = useReducedMotion();
   return <div>
-    <Kicker>2026 Twitter karnen</Kicker>
-    <Title className="mt-2">Notların açıklandı.</Title>
+    <Kicker>2026 Twitter raporun</Kicker>
+    <Title className="mt-2">Performansın ortada.</Title>
     <div className="karne mt-3" role="table" aria-label="Twitter karnesi">
       {karne.rows.map((row, i) => <motion.div role="row" key={row.subject} className="karne-row" initial={reducedMotion ? false : { opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: reducedMotion ? 0 : 0.2 + i * 0.12 }}>
         <div role="cell"><p className="karne-subject">{row.subject}</p><p className="karne-detail">{row.detail}</p></div>
-        <motion.span role="cell" className="karne-grade" style={{ color: row.grade === "AA" || row.grade === "BA" ? "var(--story-accent)" : undefined }} initial={reducedMotion ? false : { opacity: 0, scale: 1.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: reducedMotion ? 0 : 0.5 + i * 0.12, type: "spring", stiffness: 300, damping: 15 }}>{row.grade}</motion.span>
+        <motion.span role="cell" className="karne-grade" style={{ color: row.level >= 4 ? "var(--story-accent)" : undefined }} initial={reducedMotion ? false : { opacity: 0, scale: 1.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: reducedMotion ? 0 : 0.5 + i * 0.12, type: "spring", stiffness: 300, damping: 15 }}>{row.label}</motion.span>
       </motion.div>)}
-      <div className="karne-gpa"><span>Genel ortalama</span><span>{karne.gpa.toLocaleString("tr-TR", { minimumFractionDigits: 2 })} / 4</span></div>
+      <div className="karne-gpa"><span>Genel durum</span><span>{karne.overall}</span></div>
     </div>
     <Verdict className="mt-3">{karne.note}</Verdict>
   </div>;
@@ -236,7 +237,7 @@ function PersonaSlide({ stats }: StoryScreenContext) {
   </div>;
 }
 
-function SummarySlide({ stats, username, onRestart, onPause, onResume }: StoryScreenContext) {
+function SummarySlide({ stats, username, onRestart, onPause, onResume, avatar }: StoryScreenContext) {
   const [sharing, setSharing] = useState(false);
   const reducedMotion = useReducedMotion();
   const posterVariants = { hidden: {}, show: { transition: { staggerChildren: reducedMotion ? 0 : 0.06 } } };
@@ -246,14 +247,14 @@ function SummarySlide({ stats, username, onRestart, onPause, onResume }: StorySc
   if (sharing) return <div className="story-share-dialog" role="dialog" aria-modal="true" aria-labelledby="share-dialog-title">
     <div className="story-share-dialog-inner">
       <div className="flex items-center justify-between gap-3"><h2 id="share-dialog-title" className="display-type text-2xl">Paylaşım kartın</h2><button type="button" onClick={() => { setSharing(false); onResume(); }} className="story-control" aria-label="Paylaşım kartını kapat"><X size={20} aria-hidden="true" /></button></div>
-      <ShareCard stats={stats} username={username} />
+      <ShareCard stats={stats} username={username} avatar={avatar} />
     </div>
   </div>;
   const ranked = (items: string[]) => <ol className="poster-list">{items.length ? items.map((item, index) => <li key={item}><span className="poster-list-num">{index + 1}</span><span className="poster-list-title">{item}</span></li>) : <li><span className="poster-list-title opacity-60">—</span></li>}</ol>;
   const bestHour = stats.time.activeHour === null ? "—" : `${String(stats.time.activeHour).padStart(2, "0")}:00`;
-  const facts: Array<[string, string]> = [["Bir kelimeyle", stats.insights.word?.word ?? "—"], ["En yoğun saat", bestHour], ["En hareketli ay", stats.time.activeMonth ?? "—"], ["En uzun seri", `${number(stats.time.longestStreak.days)} gün`]];
+  const facts: Array<[string, string]> = [["Twitter tipin", stats.persona?.name ?? stats.insights.word?.word ?? "—"], ["En yoğun saat", bestHour], ["En hareketli ay", stats.time.activeMonth ?? "—"], ["En uzun seri", `${number(stats.time.longestStreak.days)} gün`]];
   return <motion.div className="summary-poster relative z-10 flex h-full min-h-0 w-full flex-col justify-between gap-2 [&>*]:shrink-0" variants={posterVariants} initial={reducedMotion ? false : "hidden"} animate="show">
-    <motion.p variants={itemVariants} className="poster-eyebrow">Wrapped&apos;26{username ? <> · @{username.replace(/^@/, "")}</> : null}</motion.p>
+    <motion.p variants={itemVariants} className="poster-eyebrow flex items-center gap-2">{avatar && <img src={avatar} alt="" className="poster-avatar" />}<span>Wrapped&apos;26{username ? <> · @{username.replace(/^@/, "")}</> : null}</span></motion.p>
     <motion.h2 variants={itemVariants} className="poster-sentence">{stats.insights.sentence ?? "Senin yılın, tek sayfada."}</motion.h2>
     <motion.div variants={itemVariants} className="grid grid-cols-2 gap-4">
       <div className="min-w-0"><p className="summary-number truncate">{number(stats.totals.tweets)}</p><p className="summary-label">tweet</p></div>
