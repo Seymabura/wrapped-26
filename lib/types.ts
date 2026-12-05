@@ -1,4 +1,4 @@
-import type { MoodStats } from "./mood";
+import type { Insights } from "./insights";
 export interface ArchiveTweet {
   id: string;
   createdAt: string;
@@ -56,5 +56,5 @@ export interface WrappedStats {
   achievements: { longestFlood: number; likedTweets: number | null };
   views: number | null;
   style: string[];
-  mood: MoodStats;
+  insights: Insights;
 }

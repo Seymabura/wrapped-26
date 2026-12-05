@@ -8,14 +8,14 @@ import type { WrappedStats } from "../../lib/types";
 const number = (value: number) => value.toLocaleString("tr-TR");
 
 const Poster = forwardRef<HTMLElement, { stats: WrappedStats; username: string; hidden: boolean }>(function Poster({ stats, username, hidden }, ref) {
-  const topics = stats.mood.topics.slice(0, 5);
+  const topics = stats.insights.topics.slice(0, 5);
   const people = stats.social.repliedTo.slice(0, 5);
   const hour = stats.time.activeHour === null ? "—" : `${String(stats.time.activeHour).padStart(2, "0")}:00`;
   const lists = [
     { title: "En çok konuştukların", items: topics.map((topic) => topic.label) },
     { title: "En çok yanıt verdiklerin", items: people.map((person) => "@" + person.username) },
   ];
-  const facts = [["En yoğun saat", hour], ["En hareketli ay", stats.time.activeMonth ?? "—"], ["Gece tweet'i", `%${Math.round(stats.time.nightRatio * 100)}`], ["En uzun seri", `${number(stats.time.longestStreak.days)} gün`]];
+  const facts = [["Bir kelimeyle", stats.insights.word?.word ?? "—"], ["En yoğun saat", hour], ["En hareketli ay", stats.time.activeMonth ?? "—"], ["En uzun seri", `${number(stats.time.longestStreak.days)} gün`]];
   return <div className="share-card-window share-card-window--poster">
     <article ref={ref} className="share-poster share-poster--portrait" style={{ transform: "scale(" + (200 / 540) + ")", transformOrigin: "top left" }} aria-label="Wrapped'26 paylaşım posteri">
       <div className="share-poster-band" aria-hidden="true" />
@@ -24,7 +24,7 @@ const Poster = forwardRef<HTMLElement, { stats: WrappedStats; username: string; 
           <span className="display-type share-poster-brand">Wrapped&apos;26</span>
           <span className="share-poster-user">{hidden ? "kullanıcı gizlendi" : username ? "@" + username.replace(/^@/, "") : "2026"}</span>
         </header>
-        <h2 className="share-poster-title">Senin yılın.</h2>
+        <h2 className="share-poster-title">{stats.insights.sentence ?? "Senin yılın, tek sayfada."}</h2>
         <div className="share-poster-metrics">
           <div><strong>{number(stats.totals.tweets)}</strong><span>tweet</span></div>
           <div><strong>{number(stats.totals.likes)}</strong><span>beğeni</span></div>

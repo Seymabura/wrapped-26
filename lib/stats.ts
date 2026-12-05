@@ -1,4 +1,4 @@
-import { analyzeMood } from "./mood";
+import { buildInsights } from "./insights";
 import { snowflakeDate } from "./snowflake";
 import { STOPWORDS, ENGLISH_STOPWORDS } from "./stopwords";
 import { buildStyle } from "./style";
@@ -222,7 +222,12 @@ export function calculateStats(input: ArchiveTweet[], settings: StatsSettings = 
     const date = snowflakeDate(like.tweetId);
     return count + (date && istanbulParts(date)?.year === 2026 ? 1 : 0);
   }, 0) : null;
-  const mood = analyzeMood(nonRetweets.map((tweet) => ({ text: tweet.text })));
+  const longestFlood = longestFloodRun(yearTweets, settings.username, settings.accountId);
+  const topDayPart = timedTweetCount ? [...dayParts].sort((a, b) => b.count - a.count)[0] : null;
+  const insights = buildInsights(nonRetweets.map((tweet) => ({ text: tweet.text, isReply: Boolean(tweet.replyToStatusId), hasMedia: tweet.mediaTypes.length > 0 })), {
+    username: settings.username, mainTweets: mainTweets.length, replies: otherReplies.length + selfReplies.length, distinctPeople: people.size, topTenShare, nightRatio,
+    activeDays: activeDays.size, elapsedDays, longestStreak: longestStreak.days, longestFlood, topDayPart,
+  });
   const style = buildStyle({ nonRetweets: nonRetweets.length, replies: otherReplies.length + selfReplies.length, mainTweets: mainTweets.length, averageLikes, nightRatio });
   return {
     totals: { tweets: yearTweets.length, mainTweets: mainTweets.length, replies: otherReplies.length, selfReplies: selfReplies.length, retweets: retweets.length, likes: totalLikes, mainLikes, retweetsReceived: nonRetweets.reduce((sum, tweet) => sum + tweet.retweetCount, 0), averageLikes, averageRetweets },
@@ -231,9 +236,9 @@ export function calculateStats(input: ArchiveTweet[], settings: StatsSettings = 
     topics: { words, hashtags: rank(hashtags, 10), emojis: countEmojis(nonRetweets.map((tweet) => tweet.text)) },
     social: { distinctPeople: people.size, topTenShare, repliedTo },
     formats: formatRows,
-    achievements: { longestFlood: longestFloodRun(yearTweets, settings.username, settings.accountId), likedTweets },
+    achievements: { longestFlood, likedTweets },
     views: viewValues.length ? viewValues.reduce((sum, value) => sum + value, 0) : null,
     style,
-    mood,
+    insights,
   };
 }

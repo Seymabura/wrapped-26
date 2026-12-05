@@ -11,7 +11,7 @@ import { getAvailableScreens } from "./story-utils";
 import { classifyGesture } from "./gesture";
 import type { StoryScreen } from "./types";
 
-const DEFAULT_DURATION = 7_000;
+const DEFAULT_DURATION = 9_000;
 
 export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
   const router = useRouter();
@@ -23,8 +23,6 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const downPoint = useRef<{ x: number; y: number } | null>(null);
-  const holdTimer = useRef<number | null>(null);
-  const held = useRef(false);
   const moved = useRef(false);
   const activeIndex = Math.min(index, Math.max(0, availableScreens.length - 1));
   const current = availableScreens[activeIndex];
@@ -84,40 +82,25 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [exitToHome, next, previous]);
 
-  useEffect(() => () => { if (holdTimer.current !== null) window.clearTimeout(holdTimer.current); }, []);
-
   const onPointerDown = (event: PointerEvent<HTMLElement>) => {
-    if ((event.target as HTMLElement).closest("button, a, .story-share-dialog, .story-manual-scroll")) return;
+    if ((event.target as HTMLElement).closest("button, a, .story-share-dialog")) return;
     downPoint.current = { x: event.clientX, y: event.clientY };
-    held.current = false;
     moved.current = false;
-    holdTimer.current = window.setTimeout(() => {
-      held.current = true;
-      setPaused(true);
-    }, 250);
   };
 
   const onPointerMove = (event: PointerEvent<HTMLElement>) => {
     if (!downPoint.current) return;
     const distance = Math.hypot(event.clientX - downPoint.current.x, event.clientY - downPoint.current.y);
-    if (distance > 10) {
-      moved.current = true;
-      if (holdTimer.current !== null) {
-        window.clearTimeout(holdTimer.current);
-        holdTimer.current = null;
-      }
-    }
+    if (distance > 10) moved.current = true;
   };
 
   const onPointerUp = (event: PointerEvent<HTMLElement>) => {
-    if (holdTimer.current !== null) window.clearTimeout(holdTimer.current);
-    holdTimer.current = null;
     if (!downPoint.current) return;
     const target = event.target as HTMLElement;
     const start = downPoint.current;
     downPoint.current = null;
     if (target.closest("button, a, .story-share-dialog")) return;
-    const action = classifyGesture({ start, end: { x: event.clientX, y: event.clientY }, viewportWidth: window.innerWidth, manualScroll: Boolean(target.closest(".story-manual-scroll")), held: held.current, moved: moved.current });
+    const action = classifyGesture({ start, end: { x: event.clientX, y: event.clientY }, viewportWidth: window.innerWidth, moved: moved.current });
     moved.current = false;
     if (action === "previous") previous();
     if (action === "next") next();
@@ -137,7 +120,7 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
     onPointerDown={onPointerDown}
     onPointerMove={onPointerMove}
     onPointerUp={onPointerUp}
-    onPointerCancel={() => { if (holdTimer.current !== null) window.clearTimeout(holdTimer.current); holdTimer.current = null; downPoint.current = null; held.current = false; moved.current = false; }}
+    onPointerCancel={() => { downPoint.current = null; moved.current = false; }}
   >
     <section data-dark={theme.background === "#2B1420" || undefined} className="story-stage relative isolate flex h-dvh w-full max-w-[34rem] flex-col overflow-hidden px-6 pb-7 pt-5 transition-colors duration-500 sm:my-4 sm:h-[min(100dvh-2rem,920px)] sm:rounded-[28px] sm:px-8" style={{ "--story-background": theme.background, "--story-text": theme.text, "--story-accent": theme.accent, "--story-muted": theme.muted, color: theme.text } as React.CSSProperties} aria-label={`Wrapped'26 hikâyesi, ${activeIndex + 1}. ekran, toplam ${availableScreens.length} ekran`}>
       <div className="relative z-30 flex items-center gap-1.5" role="progressbar" aria-label="Hikâye ilerlemesi" aria-valuemin={1} aria-valuemax={availableScreens.length} aria-valuenow={activeIndex + 1} aria-valuetext={`${activeIndex + 1} / ${availableScreens.length}${current.manualAdvance ? ", bu ekranda bekliyor" : ""}`}>
@@ -154,7 +137,7 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
 
       <AnimatePresence initial={false}>
         <motion.div key={current.id + "-band"} className="absolute inset-0 z-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reducedMotion ? 0 : 0.6 }}>
-          <GradientBand theme={theme} height={current.id === "opening" ? "42%" : current.id === "summary" ? "12%" : "22%"} />
+          <GradientBand theme={theme} height={current.id === "opening" ? "42%" : current.id === "summary" ? "10%" : "14%"} />
         </motion.div>
       </AnimatePresence>
 
