@@ -1,3 +1,4 @@
+@import "@fontsource-variable/bricolage-grotesque/standard.css";
 @import "tailwindcss";
 
 :root {
@@ -8,8 +9,8 @@
   --apricot: #FF8A6B;
   --mist: #FCE6EE;
   --sage: #F59BC0;
-  --font-body: var(--font-bricolage), "Helvetica Neue", Arial, sans-serif;
-  --font-editorial: var(--font-bricolage), "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Bricolage Grotesque Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-editorial: "Bricolage Grotesque Variable", "Helvetica Neue", Arial, sans-serif;
   background: var(--mist);
   color: var(--night-ink);
   font-family: var(--font-body);

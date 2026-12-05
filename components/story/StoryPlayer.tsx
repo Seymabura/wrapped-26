@@ -145,7 +145,7 @@ export function StoryPlayer({ screens }: { screens: StoryScreen[] }) {
 
       <AnimatePresence initial={false}>
         <motion.div key={current.id + "-band"} className="absolute inset-0 z-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reducedMotion ? 0 : 0.6 }}>
-          <GradientBand theme={theme} height={current.id === "opening" || current.id === "summary" ? "42%" : "24%"} />
+          <GradientBand theme={theme} height={current.id === "opening" ? "42%" : current.id === "summary" ? "12%" : "22%"} />
         </motion.div>
       </AnimatePresence>
 

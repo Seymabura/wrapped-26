@@ -232,9 +232,9 @@ export const storySlides = [
     </div>,
   },
   {
-    id: "top-ten", theme: "blush" as const, manualAdvance: true,
+    id: "top-ten", theme: "blushTop" as const, manualAdvance: true,
     isAvailable: (s: WrappedStats) => s.popularity.topTweets.some((t) => t.likes > 0),
-    render: ({ stats }: StoryScreenContext) => <div>
+    render: ({ stats }: StoryScreenContext) => <div className="pt-12">
       <Title>En çok sevilenler</Title>
       <ol className="story-manual-scroll mt-4" aria-label="En çok beğenilen 10 tweet">
         {stats.popularity.topTweets.slice(0, 10).map((t, i) => {
@@ -315,9 +315,9 @@ export const storySlides = [
     </div>,
   },
   {
-    id: "people", theme: "stoneLow" as const, manualAdvance: true,
+    id: "people", theme: "stone" as const, manualAdvance: true,
     isAvailable: (s: WrappedStats) => s.social.distinctPeople > 0,
-    render: ({ stats }: StoryScreenContext) => <div>
+    render: ({ stats }: StoryScreenContext) => <div className="pt-12">
       <Kicker>{`${number(stats.social.distinctPeople)} farklı kişiye yanıt verdin`}</Kicker>
       <Title className="mt-2">En çok konuştukların</Title>
       <ol className="story-manual-scroll mt-4" aria-label="En çok yanıt verdiğin kişiler">
